@@ -1,5 +1,4 @@
 import type OpenMeteoParams from "../../types/openmeteo/OpenMeteoParams";
-import type { ISODateString } from "../../types/openmeteo/paramTypes";
 
 type OmittedOpenMeteoParams = Omit<OpenMeteoParams, "latitude" | "longitude" | "timezone">;
 type OmittedOpenMeteoParam = keyof OmittedOpenMeteoParams;
