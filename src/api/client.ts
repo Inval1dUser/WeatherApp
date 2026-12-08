@@ -1,6 +1,7 @@
 import { fetchWeatherApi } from "openmeteo";
 import { createOpenMeteoParamsBuilder, OpenMeteoParamsBuilder } from "./openmeteo/OpenMeteoParamsBuilder";
 import type OpenMeteoParams from "../types/openmeteo/OpenMeteoParams";
+import WeatherData from "./openmeteo/WeatherData";
 
 const OPENMETEO_BASE_URL = import.meta.env.VITE_OPENMETEO_API_URL;
 
@@ -17,7 +18,8 @@ export async function getWeather(
     config: OpenMeteoParams | OpenMeteoParamsBuilder
 ) {
     const params = "build" in config ? config.build(latitude, longitude) : config;
-    return (await fetchWeatherApi(OPENMETEO_BASE_URL, params))[0];
+    const response = (await fetchWeatherApi(OPENMETEO_BASE_URL, params))[0];
+    return new WeatherData(params, response);
 }
 
 /**

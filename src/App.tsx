@@ -9,7 +9,7 @@ function App() {
   const [count, setCount] = useState(0)
 
   getWeatherBasic(-74.9162, 39.9572).then(
-    e => console.log(e.daily()?.variables(0)?.valuesArray())
+    e => console.log(e.daily("temperature_2m_mean"))
   );
 
   return (
