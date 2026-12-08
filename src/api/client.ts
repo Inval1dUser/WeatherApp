@@ -11,8 +11,12 @@ const OPENMETEO_BASE_URL = import.meta.env.VITE_OPENMETEO_API_URL;
  *
  * @returns The first weather response returned by the Open-Meteo API.
  */
-export async function getWeather(config: OpenMeteoParams | OpenMeteoParamsBuilder) {
-    const params = "build" in config ? config.build() : config;
+export async function getWeather(
+    latitude: number,
+    longitude: number,
+    config: OpenMeteoParams | OpenMeteoParamsBuilder
+) {
+    const params = "build" in config ? config.build(latitude, longitude) : config;
     return (await fetchWeatherApi(OPENMETEO_BASE_URL, params))[0];
 }
 
@@ -27,10 +31,8 @@ export async function getWeatherBasic(
     config?: (builder: OpenMeteoParamsBuilder) => void
 ) {
     const builder = createOpenMeteoParamsBuilder()
-        .setLat(latitude)
-        .setLong(longitude)
         .setDaily(["temperature_2m_mean"]);
     
     config?.(builder);
-    return await getWeather(builder);
+    return await getWeather(latitude, longitude, builder);
 }

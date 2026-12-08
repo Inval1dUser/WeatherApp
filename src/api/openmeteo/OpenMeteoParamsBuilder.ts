@@ -1,29 +1,16 @@
 import type OpenMeteoParams from "../../types/openmeteo/OpenMeteoParams";
 import type { ISODateString } from "../../types/openmeteo/paramTypes";
 
-type OpenMeteoParam = keyof OpenMeteoParams;
+type OmittedOpenMeteoParams = Omit<OpenMeteoParams, "latitude" | "longitude" | "timezone">;
+type OmittedOpenMeteoParam = keyof OmittedOpenMeteoParams;
 
 export class OpenMeteoParamsBuilder {
-	private params: OpenMeteoParams = {
-        latitude: -90,
-        longitude: -180,
-        timezone: "auto"
-    };
+	private params: OmittedOpenMeteoParams = {};
 
-    set<K extends OpenMeteoParam>(key: K, value: OpenMeteoParams[K]): this {
+    set<K extends OmittedOpenMeteoParam>(key: K, value: OpenMeteoParams[K]): this {
 		this.params[key] = value;
 		return this;
 	}
-
-    setLat(value: OpenMeteoParams["latitude"]): this {
-        this.params["latitude"] = value;
-        return this;
-    }
-
-    setLong(value: OpenMeteoParams["longitude"]): this {
-        this.params["longitude"] = value;
-        return this;
-    }
 
     setUnit(value: OpenMeteoParams["temperature_unit"]): this {
         this.params["temperature_unit"] = value;
@@ -46,52 +33,52 @@ export class OpenMeteoParamsBuilder {
     }
 
     reset(): this {
-        this.params = {
-            latitude: -90,
-            longitude: -180,
-            timezone: "auto"
-        };
+        this.params = {};
 
         return this;
     }
 
-	build(): OpenMeteoParams {
-        const today = new Date();
+	build(latitude: number, longitude: number): OpenMeteoParams {
+        const formatDate = (date: Date) => date.toISOString().split("T")[0] as ISODateString;
 
-        if (this.params.latitude < -90 || this.params.latitude > 90) {
+        if (latitude < -90 || latitude > 90) {
             throw new Error("Latitude must be between -90 and 90 degrees.");
         }
-        if (this.params.longitude < -180 || this.params.longitude > 180) {
+        if (longitude < -180 ||longitude > 180) {
             throw new Error("Longitude must be between -180 and 180 degrees.");
         }
 
         if (
-            this.params.current === undefined &&
-            this.params.hourly === undefined &&
-            this.params.daily === undefined &&
-            this.params.minutely_15 === undefined
+            !this.params.current &&
+            !this.params.hourly &&
+            !this.params.daily &&
+            !this.params.minutely_15
         ) {
             throw new Error("At least one of current, hourly, daily, and minutely_15 must be defined.");
         }
 
         if (
-            (this.params.current !== undefined && this.params.current.length < 1) ||
-            (this.params.hourly !== undefined && this.params.hourly.length < 1) ||
-            (this.params.daily !== undefined && this.params.daily.length < 1) ||
-            (this.params.minutely_15 !== undefined && this.params.minutely_15.length < 1)
+            (this.params.current && this.params.current.length < 1) ||
+            (this.params.hourly && this.params.hourly.length < 1) ||
+            (this.params.daily && this.params.daily.length < 1) ||
+            (this.params.minutely_15 && this.params.minutely_15.length < 1)
         ) {
             throw new Error("current, hourly, daily, and minutely_15 must contain at least one value when defined.");
         }
-
-        if (this.params.start_date === undefined) {
-            this.set("start_date", today.toISOString().split("T")[0] as ISODateString);
+        
+        if (
+            this.params["start_date"] && !this.params["end_date"] ||
+            !this.params["start_date"] && this.params["end_date"]
+        ) {
+            throw new Error("start_date and end_date must be set/unset together.");
         }
-        if (this.params.end_date === undefined) {
-            today.setDate(today.getDate() + 8);
-            this.set("end_date", today.toISOString().split("T")[0] as ISODateString);
-        }
 
-		return this.params;
+		return {
+            ...this.params,
+            latitude,
+            longitude,
+            timezone: "auto"
+        };
 	}
 }
 
