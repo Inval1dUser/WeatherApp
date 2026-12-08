@@ -39,8 +39,6 @@ export class OpenMeteoParamsBuilder {
     }
 
 	build(latitude: number, longitude: number): OpenMeteoParams {
-        const formatDate = (date: Date) => date.toISOString().split("T")[0] as ISODateString;
-
         if (latitude < -90 || latitude > 90) {
             throw new Error("Latitude must be between -90 and 90 degrees.");
         }
