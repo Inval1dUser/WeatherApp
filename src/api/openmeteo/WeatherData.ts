@@ -2,6 +2,16 @@ import type OpenMeteoParams from "../../types/openmeteo/OpenMeteoParams";
 import type { CurrentVariable, DailyVariable, HourlyVariable, Minutely15Variable } from "../../types/openmeteo/paramTypes";
 import type { WeatherApiResponse } from "../../types/openmeteo/responseTypes";
 
+/**
+ * Stores weather data given the parameters used to fetch it, and the response from the API.
+ * 
+ * Exposes getters for each data timeframe, allowed each to be undefined.
+ * 
+ * Automatically packs retrieved data into fields retrievable with the getters.
+ * Each getter allows you to get collected data as though you were calling a getter on a map.
+ * Keys are any of the defined Variable types (Current, Hourly, Daily, Minutely15)
+ * and all values are Float32Arrays representing all the data entries for that key.
+ */
 export default class WeatherData {
     private currentData?: Partial<Record<CurrentVariable, number>>;
     private hourlyData?: Record<HourlyVariable, Float32Array>;
