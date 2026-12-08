@@ -65,8 +65,22 @@ export class OpenMeteoParamsBuilder {
             throw new Error("Longitude must be between -180 and 180 degrees.");
         }
 
-        if (this.params.current === undefined && this.params.hourly === undefined && this.params.daily === undefined) {
-            throw new Error("At least one of current, hourly, and daily must be defined.");
+        if (
+            this.params.current === undefined &&
+            this.params.hourly === undefined &&
+            this.params.daily === undefined &&
+            this.params.minutely_15 === undefined
+        ) {
+            throw new Error("At least one of current, hourly, daily, and minutely_15 must be defined.");
+        }
+
+        if (
+            (this.params.current !== undefined && this.params.current.length < 1) ||
+            (this.params.hourly !== undefined && this.params.hourly.length < 1) ||
+            (this.params.daily !== undefined && this.params.daily.length < 1) ||
+            (this.params.minutely_15 !== undefined && this.params.minutely_15.length < 1)
+        ) {
+            throw new Error("current, hourly, daily, and minutely_15 must contain at least one value when defined.");
         }
 
         if (this.params.start_date === undefined) {
