@@ -1,4 +1,6 @@
 import type OpenMeteoParams from "../../types/openmeteo/OpenMeteoParams";
+import * as zod from "zod";
+import type { ISODateString } from "../../types/openmeteo/paramTypes";
 
 type OmittedOpenMeteoParams = Omit<OpenMeteoParams, "latitude" | "longitude" | "timezone">;
 type OmittedOpenMeteoParam = keyof OmittedOpenMeteoParams;
@@ -7,15 +9,37 @@ type OmittedOpenMeteoParam = keyof OmittedOpenMeteoParams;
  * Builds and validates query parameters for the Open-Meteo API.
  */
 export class OpenMeteoParamsBuilder {
-	private params: OmittedOpenMeteoParams = {};
+    private params: OmittedOpenMeteoParams = {};
+    private dateSchema = zod.iso.date();
+    private latSchema = zod.number().min(-90).max(90);
+    private lonSchema = zod.number().min(-180).max(180);
 
     /**
      * Sets an optional Open-Meteo parameter.
+     * 
+     * You should not use this over more specific setters.
+     * Specific setters include additional input validation.
      */
     set<K extends OmittedOpenMeteoParam>(key: K, value: OpenMeteoParams[K]): this {
 		this.params[key] = value;
 		return this;
 	}
+
+    /**
+     * Sets the start date for the requested date range.
+     */
+    setStartDate(value: OpenMeteoParams["start_date"]): this {
+        this.params["start_date"] = this.dateSchema.parse(value) as ISODateString;
+        return this;
+    }
+
+    /**
+     * Sets the end date for the requested date range.
+     */
+    setEndDate(value: OpenMeteoParams["end_date"]): this {
+        this.params["end_date"] = this.dateSchema.parse(value) as ISODateString;
+        return this;
+    }
 
     /**
      * Sets the temperature unit.
@@ -65,12 +89,8 @@ export class OpenMeteoParamsBuilder {
 	 * @throws {Error} If coordinates or parameter combinations are invalid.
 	 */
 	build(latitude: number, longitude: number): OpenMeteoParams {
-        if (latitude < -90 || latitude > 90) {
-            throw new Error("Latitude must be between -90 and 90 degrees.");
-        }
-        if (longitude < -180 ||longitude > 180) {
-            throw new Error("Longitude must be between -180 and 180 degrees.");
-        }
+        const lat = this.latSchema.parse(latitude);
+        const lon = this.lonSchema.parse(longitude);
 
         if (
             !this.params.current &&
@@ -99,8 +119,8 @@ export class OpenMeteoParamsBuilder {
 
 		return {
             ...this.params,
-            latitude,
-            longitude,
+            latitude: lat,
+            longitude: lon,
             timezone: "auto"
         };
 	}
