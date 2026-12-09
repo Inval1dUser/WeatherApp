@@ -3,14 +3,9 @@ import heroImg from './assets/hero.png';
 import reactLogo from './assets/react.svg';
 import viteLogo from './assets/vite.svg';
 import './App.css';
-import { getWeatherBasic } from './api/client';
 
 function App() {
   const [count, setCount] = useState(0)
-
-  getWeatherBasic(-74.9162, 39.9572).then(
-    e => console.log(e.daily("temperature_2m_mean"))
-  );
 
   return (
     <>
