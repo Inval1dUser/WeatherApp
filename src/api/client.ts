@@ -8,9 +8,10 @@ const OPENMETEO_BASE_URL = import.meta.env.VITE_OPENMETEO_API_URL;
 /**
  * Fetches weather data using the supplied parameters or parameter builder.
  *
- * When a builder is supplied, its `build` method is called before the request.
+ * When a builder is supplied, its `build` method is called with the coordinates
+ * before the request is made.
  *
- * @returns The first weather response returned by the Open-Meteo API.
+ * @returns `WeatherData` object parsed from the API response.
  */
 export async function getWeather(
     latitude: number,
@@ -24,8 +25,8 @@ export async function getWeather(
 
 /**
  * Fetches weather data for the given coordinates, defaulting to daily mean
- * 2-meter temperature. The optional callback can customize the builder before
- * the request is made.
+ * 2-meter temperature. The optional callback can customize the parameter
+ * builder before the request is made.
  */
 export async function getWeatherBasic(
     latitude: number,

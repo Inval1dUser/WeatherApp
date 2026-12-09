@@ -2,7 +2,7 @@ import type { CurrentVariable, DailyVariable, HourlyVariable, Minutely15Variable
 
 export interface TemporalValue<T> {
     time: Date[];
-    values: T;
+    value: T;
 }
 
 export type CurrentData = Record<CurrentVariable, TemporalValue<number>>;

@@ -29,6 +29,14 @@ export default class WeatherData {
         this.minutely15Data = this.zipPR("minutely_15", params, response) as Minutely15Data;
     }
 
+    /**
+     * Packs params and response data into its corresponding data object.
+     * 
+     * Temporal param, `pkey`, is mapped to its getter method in the response.
+     * That new key, `rkey`, is used to map the pkey to `TemporalValue` object.
+     * 
+     * The `TemporalValue` object simply stores an array of dates and values.
+     */
     private zipPR<PK extends keyof TemporalParams>(
         pkey: PK,
         params: OpenMeteoParams,
@@ -51,7 +59,7 @@ export default class WeatherData {
                             { length: (Number(rVars!.timeEnd()) - Number(rVars!.time())) / rVars!.interval() },
                             (_, j) => new Date((Number(rVars!.time()) + j * rVars!.interval() + response.utcOffsetSeconds()) * 1000)
                         ),
-                        values: isScalar
+                        value: isScalar
                             ? rVars!["variables"](i)!.value()
                             : rVars!["variables"](i)!.valuesArray()!
                     } as TemporalValue<number | Float32Array>
@@ -60,24 +68,28 @@ export default class WeatherData {
         );
     }
 
+    /** Returns the current temporal value for `key`, or `null` if unavailable. */
     current(key: CurrentVariable) {
         if (!this.currentData) return null;
         const value = this.currentData[key];
         return value ?? null;
     }
 
+    /** Returns the hourly temporal value for `key`, or `null` if unavailable. */
     hourly(key: HourlyVariable) {
         if (!this.hourlyData) return null;
         const value = this.hourlyData[key];
         return value ?? null;
     }
 
+    /** Returns the daily temporal value for `key`, or `null` if unavailable. */
     daily(key: DailyVariable) {
         if (!this.dailyData) return null;
         const value = this.dailyData[key];
         return value ?? null;
     }
 
+    /** Returns the 15-minute temporal value for `key`, or `null` if unavailable. */
     minutely15(key: Minutely15Variable) {
         if (!this.minutely15Data) return null;
         const value = this.minutely15Data[key];

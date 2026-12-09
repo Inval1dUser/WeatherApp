@@ -3,40 +3,67 @@ import type OpenMeteoParams from "../../types/openmeteo/OpenMeteoParams";
 type OmittedOpenMeteoParams = Omit<OpenMeteoParams, "latitude" | "longitude" | "timezone">;
 type OmittedOpenMeteoParam = keyof OmittedOpenMeteoParams;
 
+/**
+ * Builds and validates query parameters for the Open-Meteo API.
+ */
 export class OpenMeteoParamsBuilder {
 	private params: OmittedOpenMeteoParams = {};
 
+    /**
+     * Sets an optional Open-Meteo parameter.
+     */
     set<K extends OmittedOpenMeteoParam>(key: K, value: OpenMeteoParams[K]): this {
 		this.params[key] = value;
 		return this;
 	}
 
+    /**
+     * Sets the temperature unit.
+     */
     setUnit(value: OpenMeteoParams["temperature_unit"]): this {
         this.params["temperature_unit"] = value;
         return this;
     }
 
+    /**
+     * Sets the current weather variables to request.
+     */
     setCurrent(value: OpenMeteoParams["current"]): this {
         this.params["current"] = value;
         return this;
     }
 
+    /**
+     * Sets the hourly weather variables to request.
+     */
     setHourly(value: OpenMeteoParams["hourly"]): this {
         this.params["hourly"] = value;
         return this;
     }
 
+    /**
+     * Sets the daily weather variables to request.
+     */
     setDaily(value: OpenMeteoParams["daily"]): this {
         this.params["daily"] = value;
         return this;
     }
 
+    /**
+     * Clears all optional parameters and returns this builder.
+     */
     reset(): this {
         this.params = {};
 
         return this;
     }
 
+	/**
+	 * Builds the complete parameter object after validating coordinates and options.
+	 * @param latitude Latitude in degrees, from -90 to 90.
+	 * @param longitude Longitude in degrees, from -180 to 180.
+	 * @throws {Error} If coordinates or parameter combinations are invalid.
+	 */
 	build(latitude: number, longitude: number): OpenMeteoParams {
         if (latitude < -90 || latitude > 90) {
             throw new Error("Latitude must be between -90 and 90 degrees.");
@@ -79,4 +106,5 @@ export class OpenMeteoParamsBuilder {
 	}
 }
 
+/** Creates a new Open-Meteo parameter builder. */
 export const createOpenMeteoParamsBuilder = () => new OpenMeteoParamsBuilder();
