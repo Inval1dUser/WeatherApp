@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { createPortal } from "react-dom";
 
 import Navbar from "../components/Navbar";
 import WeatherPopUp from "../components/WeatherPopUp";
 
 export default function Map() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [currentPos, setCurrentPos] = useState<[number, number] | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const [popupPosition, setPopupPosition] = useState<{
-    x: number;
-    y: number;
+  const [weatherPopup, setWeatherPopup] = useState<{
+    coordinates: [number, number];
+    container: HTMLDivElement;
   } | null>(null);
 
   useEffect(() => {
@@ -25,15 +24,30 @@ export default function Map() {
       zoom: 9,
     });
 
-    map.on("click", (event) => {
-      const { lat, lng } = event.lngLat;
-      const { clientX, clientY } = event.originalEvent;
-      setCurrentPos([lat, lng]);
-      setPopupPosition({ x: clientX, y: clientY });
-      setIsOpen((prev) => !prev);
+    const popup = new mapboxgl.Popup({
+      closeOnClick: false,
+      closeButton: false,
+      offset: 12,
+    });
+
+    map.on("click", ({ lngLat }) => {
+      if (popup.isOpen()) {
+        popup.remove();
+        setWeatherPopup(null);
+        return;
+      }
+
+      const container = document.createElement("div");
+      popup.setLngLat(lngLat).setDOMContent(container).addTo(map);
+
+      setWeatherPopup({
+        coordinates: [lngLat.lat, lngLat.lng],
+        container,
+      });
     });
 
     return () => {
+      popup.remove();
       map.remove();
     };
   }, []);
@@ -51,19 +65,11 @@ export default function Map() {
 
       <div id="map-container" ref={containerRef} />
 
-      {popupPosition && currentPos && isOpen && (
-        <div
-          style={{
-            position: "fixed",
-            top: popupPosition.y,
-            left: popupPosition.x,
-            pointerEvents: "none",
-            zIndex: 10,
-          }}
-        >
-          <WeatherPopUp coordinates={currentPos} />
-        </div>
-      )}
+      {weatherPopup &&
+        createPortal(
+          <WeatherPopUp coordinates={weatherPopup.coordinates} />,
+          weatherPopup.container,
+        )}
     </div>
   );
 }
