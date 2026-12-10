@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Clear sky</title>
+  <defs>
+    <linearGradient id="sun" x2="0.28" y2="1"><stop stop-color="#ffe684"/><stop offset="1" stop-color="#ffad3c"/></linearGradient>
+  </defs>
+  <g transform="translate(32 32) scale(1.06)"><path d="M0 -24v4 M0 20v4 M-24 0h4 M20 0h4 M-17 -17l3 3 M14 14l3 3 M17 -17l-3 3 M-14 14l-3 3" fill="none" stroke="#e89c2a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle r="15.5" fill="url(#sun)" stroke="#d98a2c" stroke-width="1.7"/></g>
+</svg>

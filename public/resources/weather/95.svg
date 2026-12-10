@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Thunderstorm</title>
+  <defs>
+    <linearGradient id="cloud0" x2="0.28" y2="1"><stop stop-color="#899eb8"/><stop offset="1" stop-color="#516881"/></linearGradient>
+  </defs>
+  <path transform="translate(0 0) scale(1)" d="M14 36a9 9 0 0 1-1-18 9 9 0 0 1 9-7 12 12 0 0 1 23 2 8 8 0 0 1 8 7 8 8 0 0 1-2 16Z" fill="url(#cloud0)" stroke="#3c516b" stroke-width="1.8" stroke-linejoin="round"/>
+  <path transform="translate(0 0) scale(1)" d="M32 30 22 45h8l-5 13 19-22h-9l5-6Z" fill="#ffc447" stroke="#b47620" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>
