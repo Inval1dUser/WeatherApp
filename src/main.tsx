@@ -1,9 +1,11 @@
+import Box from "@mui/material/Box";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 
 import "./index.css";
 import App from "./App.tsx";
+import Navbar from "./components/Navbar";
 import Map from "./map/Map.tsx";
 
 createRoot(document.getElementById("root")!).render(
@@ -11,7 +13,24 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<App />} />
-        <Route path="/map" element={<Map />} />
+        <Route
+          path="/map"
+          element={
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplate: "auto minmax(0, 1fr) / minmax(0, 1fr)",
+                height: "100dvh",
+                textAlign: "center",
+              }}
+            >
+              <Navbar />
+              <Box component="main" sx={{ display: "grid", minHeight: 0 }}>
+                <Map />
+              </Box>
+            </Box>
+          }
+        />
       </Routes>
     </BrowserRouter>
   </StrictMode>,
