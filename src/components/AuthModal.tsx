@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import Login from './Login'
+import Register from './Register'
 import './AuthModal.css'
 
 type AuthMode = 'login' | 'register'
@@ -70,32 +72,7 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
         </button>
       </div>
 
-      <div className="auth-modal__fields">
-        <label>
-          Email
-          <input type="email" autoComplete="email" />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            autoComplete={
-              authMode === 'login' ? 'current-password' : 'new-password'
-            }
-          />
-        </label>
-        {authMode === 'register' && (
-          <label>
-            Confirm password
-            <input type="password" autoComplete="new-password" />
-          </label>
-        )}
-      </div>
-
-      {/* Enable submission once authentication is implemented. */}
-      <button className="auth-modal__submit" type="button" disabled>
-        {authMode === 'login' ? 'Login' : 'Create account'}
-      </button>
+      {isOpen && (authMode === 'login' ? <Login /> : <Register />)}
     </dialog>
   )
 }
