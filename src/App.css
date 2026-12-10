@@ -17,7 +17,6 @@ body {
   min-height: 300px;
   gap: 2vw;
   place-content: center;
-  place-items: center;
 }
 
 .map {
@@ -25,7 +24,7 @@ body {
   height: 100%;
   width: 100%;
   border-radius: 15px;
-  border: 1px solid #fff;
+  overflow: hidden;
 }
 
 .options {
@@ -43,5 +42,4 @@ body {
   min-height: 300px;
   gap: 2vw;
   place-content: center;
-  place-items: center;
 }
