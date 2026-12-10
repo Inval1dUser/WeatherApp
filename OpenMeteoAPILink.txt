@@ -1,0 +1,56 @@
+Open-Meteo forecast links for Boston (42.35816, -71.06776)
+Copy the full URL line beneath the forecast you want. Times use Boston's local time zone.
+
+CURRENT CONDITIONS - One snapshot
+https://api.open-meteo.com/v1/forecast?latitude=42.35816&longitude=-71.06776&timezone=auto&current=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,rain,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,temperature_80m
+
+Fields in "current"
+  time - Current conditions timestamp
+  interval - interval in seconds
+  temperature_2m - Air temperature at 2 m (°C)
+  relative_humidity_2m - Relative humidity at 2 m (%)
+  precipitation_probability - Precipitation probability (%)
+  precipitation - Total precipitation, including rain, showers, and snow (mm)
+  rain - Rain amount (mm)
+  weather_code - WMO weather condition code
+  cloud_cover - Total cloud cover (%)
+  wind_speed_10m - Wind speed at 10 m (km/h)
+  wind_direction_10m - Wind direction at 10 m (degrees)
+  temperature_80m - Air temperature at 80 m (°C)
+Units are listed in "current_units".
+
+HOURLY FORECAST - 72 hourly entries over three days
+https://api.open-meteo.com/v1/forecast?latitude=42.35816&longitude=-71.06776&timezone=auto&forecast_days=3&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,rain,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,temperature_80m
+
+Fields in "hourly"
+  time - One timestamp per forecast hour
+  temperature_2m - Air temperature at 2 m (°C)
+  relative_humidity_2m - Relative humidity at 2 m (%)
+  precipitation_probability - Precipitation probability (%)
+  precipitation - Total precipitation, including rain, showers, and snow (mm)
+  rain - Rain amount (mm)
+  weather_code - WMO weather condition code
+  cloud_cover - Total cloud cover (%)
+  wind_speed_10m - Wind speed at 10 m (km/h)
+  wind_direction_10m - Wind direction at 10 m (degrees)
+  temperature_80m - Air temperature at 80 m (°C)
+Units are listed in "hourly_units".
+
+DAILY FORECAST - Three daily summaries
+https://api.open-meteo.com/v1/forecast?latitude=42.35816&longitude=-71.06776&timezone=auto&forecast_days=3&daily=temperature_2m_mean,relative_humidity_2m_mean,precipitation_probability_max,precipitation_sum,rain_sum,weather_code,cloud_cover_mean,wind_speed_10m_max,wind_direction_10m_dominant
+
+Fields in "daily"
+  time - One date per forecast day
+  temperature_2m_mean - Mean temperature at 2 m (°C)
+  relative_humidity_2m_mean - Mean relative humidity at 2 m (%)
+  precipitation_probability_max - Maximum precipitation probability (%)
+  precipitation_sum - Total precipitation (mm)
+  rain_sum - Total rain (mm)
+  weather_code - WMO code for the day's most severe weather
+  cloud_cover_mean - Mean cloud cover (%)
+  wind_speed_10m_max - Maximum wind speed at 10 m (km/h)
+  wind_direction_10m_dominant - Dominant wind direction at 10 m (degrees)
+Units are listed in "daily_units".
+
+Temperature at 80 m is available in the current and hourly responses.
+Common response metadata: latitude, longitude, elevation, timezone, timezone_abbreviation, utc_offset_seconds, generationtime_ms.
