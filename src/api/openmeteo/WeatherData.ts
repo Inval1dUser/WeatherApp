@@ -23,7 +23,7 @@ export default class WeatherData {
     private minutely15Data?: Minutely15Data;
 
     constructor (params: OpenMeteoParams, response: WeatherApiResponse) {
-        this.currentData = this.zipPR("current", params, response) as CurrentData;
+        this.currentData = this.zipPR("current", params, response, true) as CurrentData;
         this.hourlyData = this.zipPR("hourly", params, response) as HourlyData;
         this.dailyData = this.zipPR("daily", params, response) as DailyData;
         this.minutely15Data = this.zipPR("minutely_15", params, response) as Minutely15Data;
