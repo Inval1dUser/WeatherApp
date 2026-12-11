@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Moderate rain showers</title>
+  <defs>
+    <linearGradient id="cloud0" x2="0.28" y2="1"><stop stop-color="#dfedf6"/><stop offset="1" stop-color="#9db9ce"/></linearGradient>
+  </defs>
+  <path transform="translate(0 0) scale(1)" d="M14 36a9 9 0 0 1-1-18 9 9 0 0 1 9-7 12 12 0 0 1 23 2 8 8 0 0 1 8 7 8 8 0 0 1-2 16Z" fill="url(#cloud0)" stroke="#587992" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M20 42l-6 11 M32 42l-9 16 M44 42l-7 13 M52 43l-4 7" fill="none" stroke="#338fc5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

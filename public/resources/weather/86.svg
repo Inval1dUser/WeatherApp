@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Heavy snow showers</title>
+  <defs>
+    <linearGradient id="cloud0" x2="0.28" y2="1"><stop stop-color="#b8cde0"/><stop offset="1" stop-color="#758fa9"/></linearGradient>
+  </defs>
+  <path transform="translate(0 0) scale(1)" d="M14 36a9 9 0 0 1-1-18 9 9 0 0 1 9-7 12 12 0 0 1 23 2 8 8 0 0 1 8 7 8 8 0 0 1-2 16Z" fill="url(#cloud0)" stroke="#4e677e" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M23 40l-3 5 M41 40l-3 5" fill="none" stroke="#6c9bb6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(18 49) scale(1)"><path d="M0 -5v10 M-4.4 -2.5l8.8 5 M-4.4 2.5l8.8-5" fill="none" stroke="#3693b5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="translate(37 51) scale(1)"><path d="M0 -5v10 M-4.4 -2.5l8.8 5 M-4.4 2.5l8.8-5" fill="none" stroke="#3693b5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="translate(48 55) scale(1)"><path d="M0 -5v10 M-4.4 -2.5l8.8 5 M-4.4 2.5l8.8-5" fill="none" stroke="#3693b5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

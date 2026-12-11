@@ -1,43 +1,39 @@
-'use strict'
-
-import { useState } from "react";
-
-
-interface RegisterForm {
-    username: string;
-    password: string;
-    confirmPassword: string;
-}
+import { useState } from 'react'
+import type { SubmitEvent } from 'react'
 
 export default function Register() {
-    
-    const [form, setForm] = useState<RegisterForm>({ username: '', password: '', confirmPassword: '' });
+  const [message, setMessage] = useState('')
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setForm(prevForm => ({ ...prevForm, [name]: value }));
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const fields = new FormData(event.currentTarget)
+    if (fields.get('password') !== fields.get('confirmPassword')) {
+      setMessage('Passwords do not match.')
+      return
     }
 
-    const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    setMessage('Registration is not connected yet.')
+  }
 
-        //Place holder, replace with acutal logic for registration
-        if (form.password !== form.confirmPassword) {
-            alert("Passwords do not match");
-            return;
-        }
-        //Place holder, remove when login logic complete
-        console.log(form);
-    }
-
-    return(
-        <div>
-            <form onSubmit={handleSubmit}>
-                <input name = "username" value = {form.username}  placeholder="Username" required onChange={handleChange} type="text" />
-                <input name = "password" value = {form.password} placeholder = "Password" required onChange={handleChange} type="password" />
-                <input name = "confirmPassword" value = {form.confirmPassword} placeholder = "Confirm Password" required onChange={handleChange} type="password" />
-                <button type = "submit">Register</button>
-            </form>
-        </div>
-    )
+  return (
+    <form onSubmit={handleSubmit} onChange={() => setMessage('')}>
+      <div className="auth-modal__fields">
+        <label>
+          Username
+          <input name="username" type="text" autoComplete="username" required />
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" autoComplete="new-password" required />
+        </label>
+        <label>
+          Confirm password
+          <input name="confirmPassword" type="password" autoComplete="new-password" required />
+        </label>
+        {message && <p role="status">{message}</p>}
+      </div>
+      <button className="auth-modal__submit" type="submit">Create account</button>
+    </form>
+  )
 }
