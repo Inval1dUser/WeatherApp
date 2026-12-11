@@ -57,7 +57,7 @@ export default function Map() {
 
   return (
     <>
-      <div id="map-container" ref={containerRef} />
+      <div style={{ height: '100%' }} id="map-container" ref={containerRef} />
 
       {weatherPopup &&
         createPortal(
