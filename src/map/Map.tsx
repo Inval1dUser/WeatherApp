@@ -3,7 +3,6 @@ import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { createPortal } from "react-dom";
 
-import Navbar from "../components/Navbar";
 import WeatherPopUp from "../components/WeatherPopUp";
 
 export default function Map() {
@@ -23,6 +22,9 @@ export default function Map() {
       center: [-71.06776, 42.35816],
       zoom: 9,
     });
+
+    const resizeObserver = new ResizeObserver(() => map.resize());
+    resizeObserver.observe(container);
 
     const popup = new mapboxgl.Popup({
       closeOnClick: false,
@@ -47,29 +49,21 @@ export default function Map() {
     });
 
     return () => {
+      resizeObserver.disconnect();
       popup.remove();
       map.remove();
     };
   }, []);
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        display: "grid",
-        gridTemplateRows: "auto minmax(0, 1fr)",
-      }}
-    >
-      <Navbar />
-
-      <div id="map-container" ref={containerRef} />
+    <>
+      <div style={{ height: '100%' }} id="map-container" ref={containerRef} />
 
       {weatherPopup &&
         createPortal(
           <WeatherPopUp coordinates={weatherPopup.coordinates} />,
           weatherPopup.container,
         )}
-    </div>
+    </>
   );
 }

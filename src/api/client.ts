@@ -57,7 +57,7 @@ export async function getWeatherPopup(
  * @param layer The weather variable to request.
  * @returns The map protocol and URL for the requested layer.
  */
-function getWeatherLayer(layer: LayerVariable) {
+export function getWeatherLayer(layer: LayerVariable) {
     const url = `${OPENMETEO_BUCKET_URL}?variable=${layer}`;
     return {protocol: omProtocol, url};
 }
