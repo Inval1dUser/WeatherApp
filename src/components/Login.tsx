@@ -1,12 +1,44 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
+import { set } from 'zod'
 
-export default function Login() {
+type LoginProps = {
+  onSuccess: () => void
+}
+
+export default function Login({ onSuccess }: LoginProps) {
   const [message, setMessage] = useState('')
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    
     event.preventDefault()
-    setMessage('Login is not connected yet.')
+    const { username, password } = event.currentTarget.elements as typeof event.currentTarget.elements & {
+      username: HTMLInputElement
+      password: HTMLInputElement
+    } 
+
+    const formData = {
+      username: username.value,
+      password: password.value,
+    }
+
+    fetch('/api/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        username: formData.username,
+        password: formData.password
+      }),
+    }).then(async (res) => {
+      if (!res.ok) {
+        const data = await res.json()
+        setMessage(data.error ?? 'Login failed')
+        return
+      }
+      onSuccess()
+    })
   }
 
   return (
