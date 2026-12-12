@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 
-export default function Register() {
+type RegisterProps = {
+  onSuccess: () => void
+}
+
+export default function Register({ onSuccess }: RegisterProps) {
   const [message, setMessage] = useState('')
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -13,7 +17,25 @@ export default function Register() {
       return
     }
 
-    setMessage('Registration is not connected yet.')
+    const formData = {
+      username: fields.get('username') as string,
+      password: fields.get('password') as string,
+    }
+
+    fetch('/api/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(formData),
+      }).then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json()
+          setMessage(data.error ?? 'Registration failed')
+          return
+        }
+        onSuccess()
+      })
   }
 
   return (
