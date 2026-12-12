@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { addMapboxProtocolSupport } from "@openmeteo/weather-map-layer";
 import { createPortal } from "react-dom";
+import { getWeatherLayer } from "../api/client";
 
 import WeatherPopUp from "../components/WeatherPopUp";
+import RadarSwitch from "../components/RadarSwitch";
 
 export default function Map() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,6 +51,34 @@ export default function Map() {
       });
     });
 
+    map.on("load", () => {
+      // Add Mapbox protocol support for weather layers
+      const adapter = addMapboxProtocolSupport();
+      const { protocol, url } = getWeatherLayer("temperature_2m");
+
+      adapter.addProtocol("om", (request, controller, settings) => {
+        const { type } = request;
+        if (type !== "json" && type !== "image") {
+          throw new Error("Unexpected raster request: " + type);
+        }
+        return protocol({ ...request, type }, controller, settings);
+      });
+
+      const sourceId = "temperature-source";
+      const source = adapter.createRasterSource(
+        "om://" + url + "&time_step=current_time_1H",
+      );
+      map.addSource(sourceId, { ...source, id: sourceId });
+      map.addLayer({
+        id: "temperature-layer",
+        type: "raster",
+        source: sourceId,
+        paint: {
+          "raster-opacity": 0.6,
+        },
+      });
+    });
+
     return () => {
       resizeObserver.disconnect();
       popup.remove();
@@ -56,14 +87,17 @@ export default function Map() {
   }, []);
 
   return (
-    <>
-      <div style={{ height: '100%' }} id="map-container" ref={containerRef} />
+    <div style={{ position: "relative", minHeight: 0 }}>
+      <div style={{ height: "100%" }} id="map-container" ref={containerRef} />
 
+      <div style={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
+        <RadarSwitch />
+      </div>
       {weatherPopup &&
         createPortal(
           <WeatherPopUp coordinates={weatherPopup.coordinates} />,
           weatherPopup.container,
         )}
-    </>
+    </div>
   );
 }
