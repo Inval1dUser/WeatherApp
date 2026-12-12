@@ -74,7 +74,7 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
 
       {isOpen && (authMode === 'login' 
         ? <Login onSuccess={() => dialogRef.current?.close()} />
-        : <Register />)}
+        : <Register onSuccess={() => setAuthMode('login')} />)}
     </dialog>
   )
 }
