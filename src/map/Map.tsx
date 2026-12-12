@@ -10,10 +10,19 @@ import RadarSwitch from "../components/RadarSwitch";
 
 export default function Map() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
   const [weatherPopup, setWeatherPopup] = useState<{
     coordinates: [number, number];
     container: HTMLDivElement;
   } | null>(null);
+
+  const [tempRadarOn, setTempRadarOn] = useState(false);
+  const [cloudRadarOn, setCloudRadarOn] = useState(false);
+
+  const [tempOpacity, setTempOpacity] = useState(60);
+  const [cloudOpacity, setCloudOpacity] = useState(60);
+
+  const [layerReady, setLayerReady] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -25,6 +34,8 @@ export default function Map() {
       center: [-71.06776, 42.35816],
       zoom: 9,
     });
+
+    mapRef.current = map;
 
     const resizeObserver = new ResizeObserver(() => map.resize());
     resizeObserver.observe(container);
@@ -54,7 +65,8 @@ export default function Map() {
     map.on("load", () => {
       // Add Mapbox protocol support for weather layers
       const adapter = addMapboxProtocolSupport();
-      const { protocol, url } = getWeatherLayer("temperature_2m");
+      const { protocol, url: tempUrl } = getWeatherLayer("temperature_2m");
+      const { url: cloudUrl } = getWeatherLayer("cloud_cover");
 
       adapter.addProtocol("om", (request, controller, settings) => {
         const { type } = request;
@@ -65,10 +77,18 @@ export default function Map() {
       });
 
       const sourceId = "temperature-source";
-      const source = adapter.createRasterSource(
-        "om://" + url + "&time_step=current_time_1H",
+      const cloudSourceId = "cloud-source";
+
+      const tempSource = adapter.createRasterSource(
+        "om://" + tempUrl + "&time_step=current_time_1H",
       );
-      map.addSource(sourceId, { ...source, id: sourceId });
+      const cloudSource = adapter.createRasterSource(
+        "om://" + cloudUrl + "&time_step=current_time_1H",
+      );
+
+      map.addSource(sourceId, { ...tempSource, id: sourceId });
+      map.addSource(cloudSourceId, { ...cloudSource, id: cloudSourceId });
+
       map.addLayer({
         id: "temperature-layer",
         type: "raster",
@@ -77,21 +97,77 @@ export default function Map() {
           "raster-opacity": 0.6,
         },
       });
+      map.addLayer({
+        id: "cloud-layer",
+        type: "raster",
+        source: cloudSourceId,
+        paint: {
+          "raster-opacity": 0.6,
+        },
+      });
+      setLayerReady(true);
     });
 
     return () => {
       resizeObserver.disconnect();
       popup.remove();
       map.remove();
+      mapRef.current = null;
+      setLayerReady(false);
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !layerReady) return;
+    map.setLayoutProperty(
+      "temperature-layer",
+      "visibility",
+      tempRadarOn ? "visible" : "none",
+    );
+  }, [tempRadarOn, layerReady]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !layerReady) return;
+    map.setPaintProperty(
+      "temperature-layer",
+      "raster-opacity",
+      tempOpacity / 100,
+    );
+  }, [tempOpacity, layerReady]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !layerReady) return;
+    map.setLayoutProperty(
+      "cloud-layer",
+      "visibility",
+      cloudRadarOn ? "visible" : "none",
+    );
+  }, [cloudRadarOn, layerReady]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !layerReady) return;
+    map.setPaintProperty("cloud-layer", "raster-opacity", cloudOpacity / 100);
+  }, [cloudOpacity, layerReady]);
 
   return (
     <div style={{ position: "relative", minHeight: 0 }}>
       <div style={{ height: "100%" }} id="map-container" ref={containerRef} />
 
       <div style={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
-        <RadarSwitch />
+        <RadarSwitch
+          temperatureRadarOn={tempRadarOn}
+          cloudRadarOn={cloudRadarOn}
+          tempOpacity={tempOpacity}
+          cloudOpacity={cloudOpacity}
+          setTempRadarOn={setTempRadarOn}
+          setCloudRadarOn={setCloudRadarOn}
+          setTempOpacity={setTempOpacity}
+          setCloudOpacity={setCloudOpacity}
+        />
       </div>
       {weatherPopup &&
         createPortal(
