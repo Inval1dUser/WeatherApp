@@ -25,7 +25,10 @@ function App() {
       </section>
       <div className="ticks"></div>
       <section id="spacer"></section>
-    </>
+      <div className="footer">
+        <p>© 2026 WeatherApp. All rights reserved.</p>
+      </div>
+    </div>
   )
 }
 
