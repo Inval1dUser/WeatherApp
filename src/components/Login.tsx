@@ -2,7 +2,11 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { set } from 'zod'
 
-export default function Login() {
+type LoginProps = {
+  onSuccess: () => void
+}
+
+export default function Login({ onSuccess }: LoginProps) {
   const [message, setMessage] = useState('')
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -32,10 +36,9 @@ export default function Login() {
         const data = await res.json()
         setMessage(data.error ?? 'Login failed')
         return
-      } else {
-        setMessage('Login successful! Redirecting...')
       }
-    }) 
+      onSuccess()
+    })
   }
 
   return (

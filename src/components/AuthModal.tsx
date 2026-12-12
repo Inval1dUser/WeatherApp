@@ -72,7 +72,9 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
         </button>
       </div>
 
-      {isOpen && (authMode === 'login' ? <Login /> : <Register />)}
+      {isOpen && (authMode === 'login' 
+        ? <Login onSuccess={() => dialogRef.current?.close()} />
+        : <Register />)}
     </dialog>
   )
 }
