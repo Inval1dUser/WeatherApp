@@ -1,0 +1,102 @@
+.radar-control--temperature {
+  --radar-accent: #c2410c;
+  --radar-highlight: #ffbc47;
+}
+
+.radar-control--cloud {
+  --radar-accent: #52647d;
+  --radar-highlight: #b9c8dc;
+}
+
+.radar-control--precipitation {
+  --radar-accent: #155fca;
+  --radar-highlight: #51c5ff;
+}
+
+.radar-control--wind {
+  --radar-accent: #00796b;
+  --radar-highlight: #56d9b9;
+}
+
+.radar-panel.MuiPopover-paper {
+  width: clamp(200px, 180px + 6vw, 261px);
+  border-radius: clamp(14px, 12px + 0.45vw, 18px);
+  font-size: clamp(13px, 12.5px + 0.12vw, 14px);
+  margin-top: 8px;
+  box-shadow: 0 6px 24px rgba(20, 42, 56, 0.18);
+}
+
+.radar-control__header {
+  padding: 3% 6%;
+  color: color-mix(in srgb, var(--radar-accent) 65%, black);
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--radar-highlight) 20%, transparent),
+    color-mix(in srgb, var(--radar-accent) 10%, transparent)
+  );
+  border-bottom: 4px solid;
+  border-image: linear-gradient(90deg, var(--radar-highlight), var(--radar-accent)) 1;
+}
+
+.radar-control .MuiFormControlLabel-root {
+  margin: 0;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.radar-control .MuiFormControlLabel-label {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.radar-control .MuiSwitch-switchBase.Mui-checked {
+  color: var(--radar-accent);
+}
+
+.radar-control .MuiSwitch-switchBase.Mui-checked:hover {
+  background-color: color-mix(in srgb, var(--radar-accent) 8%, transparent);
+}
+
+.radar-control .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
+  background-color: var(--radar-accent);
+}
+
+.radar-control__opacity {
+  padding: 2.3% max(22px, 9.2%) 3%;
+}
+
+.radar-control__opacity .MuiTypography-root {
+  color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+  font-size: 0.93em;
+  font-weight: 500;
+}
+
+.radar-control .MuiSlider-root {
+  --radar-halo: color-mix(in srgb, var(--radar-accent) 15%, transparent);
+  display: block;
+  color: var(--radar-accent);
+  margin-top: 24px;
+}
+
+.radar-control .MuiSlider-thumb:hover,
+.radar-control .MuiSlider-thumb.Mui-focusVisible {
+  box-shadow: 0 0 0 8px var(--radar-halo);
+}
+
+.radar-control .MuiSlider-thumb.Mui-active {
+  box-shadow: 0 0 0 12px var(--radar-halo);
+}
+
+.radar-control .MuiSlider-markLabel {
+  font-size: 12px;
+}
+
+.radar-control .MuiSlider-valueLabel {
+  background-color: var(--radar-accent);
+  color: #fff;
+  border-radius: 7px;
+  font-size: 12px;
+  padding: 2px 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
