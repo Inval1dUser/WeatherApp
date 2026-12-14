@@ -29,6 +29,16 @@ interface Row {
   ws10mv: string | undefined;
 }
 
+interface TablePaginationActionsProps {
+  count: number;
+  page: number;
+  rowsPerPage: number;
+  onPageChange: (
+    event: React.MouseEvent<HTMLButtonElement>,
+    newPage: number,
+  ) => void;
+}
+
 async function getDailyDataAsRows(loc: Location): Promise<Row[]> {
   const daily: DailyVariable[] = [
     "temperature_2m_mean",
@@ -65,7 +75,7 @@ async function getDailyDataAsRows(loc: Location): Promise<Row[]> {
 }
 
 async function getHourlyDataAsRows(loc: Location): Promise<Row[]> {
-  const today = new Date().toISOString().split("T")[0] as ISODateString;
+  const today = getLocalISODate();
 
   const hourly: HourlyVariable[] = [
     "temperature_2m",
@@ -103,15 +113,23 @@ async function getHourlyDataAsRows(loc: Location): Promise<Row[]> {
   return rows;
 }
 
-interface TablePaginationActionsProps {
-  count: number;
-  page: number;
-  rowsPerPage: number;
-  onPageChange: (
-    event: React.MouseEvent<HTMLButtonElement>,
-    newPage: number,
-  ) => void;
+function getLocalISODate(date = new Date()): ISODateString {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}` as ISODateString;
 }
+
+const timeFormatter = new Intl.DateTimeFormat(undefined, {
+  hour: 'numeric',
+  minute: '2-digit',
+});
+
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+});
 
 function TablePaginationActions(props: TablePaginationActionsProps) {
   const { count, page, rowsPerPage, onPageChange } = props;
@@ -228,9 +246,9 @@ export default function WeatherTables() {
                 ? hourlyRows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 : hourlyRows
               ).map((row) => (
-                <TableRow key={row.t.toLocaleTimeString()}>
+                <TableRow key={row.t.getTime()}>
                   <TableCell component="th" scope="row">
-                    {row.t.toLocaleTimeString()}
+                    {timeFormatter.format(row.t)}
                   </TableCell>
                   <TableCell align="right">{row.t2mv}</TableCell>
                   <TableCell align="right">{`${row.ppmv}%`}</TableCell>
@@ -247,7 +265,7 @@ export default function WeatherTables() {
             <TableFooter>
               <TableRow>
                 <TablePagination
-                  rowsPerPageOptions={[5, 10, 25, { label: 'All', value: -1 }]}
+                  rowsPerPageOptions={[6, 12, { label: 'All', value: -1 }]}
                   colSpan={3}
                   count={hourlyRows.length}
                   rowsPerPage={rowsPerPage}
@@ -287,7 +305,7 @@ export default function WeatherTables() {
               {dailyRows.map((row) => (
                 <TableRow key={row.t.toDateString()}>
                   <TableCell component="th" scope="row">
-                    {row.t.toDateString().split(" ").slice(0, 3).join(" ")}
+                    {dateFormatter.format(row.t)}
                   </TableCell>
                   <TableCell align="right">{row.t2mv}</TableCell>
                   <TableCell align="right">{`${row.ppmv}%`}</TableCell>

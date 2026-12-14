@@ -121,7 +121,7 @@ export class OpenMeteoParamsBuilder {
             ...this.params,
             latitude: lat,
             longitude: lon,
-            timezone: "auto"
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
         };
 	}
 }

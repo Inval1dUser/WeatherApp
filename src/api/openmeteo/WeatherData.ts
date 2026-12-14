@@ -57,7 +57,7 @@ export default class WeatherData {
                     {
                         time: Array.from(
                             { length: (Number(rVars!.timeEnd()) - Number(rVars!.time())) / rVars!.interval() },
-                            (_, j) => new Date((Number(rVars!.time()) + j * rVars!.interval() + response.utcOffsetSeconds()) * 1000)
+                            (_, j) => new Date((Number(rVars!.time()) + j * rVars!.interval()) * 1000)
                         ),
                         value: isScalar
                             ? rVars!["variables"](i)!.value()
