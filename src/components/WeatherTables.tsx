@@ -287,7 +287,7 @@ export default function WeatherTables() {
               {dailyRows.map((row) => (
                 <TableRow key={row.t.toDateString()}>
                   <TableCell component="th" scope="row">
-                    {row.t.toDateString()}
+                    {row.t.toDateString().split(" ").slice(0, 3).join(" ")}
                   </TableCell>
                   <TableCell align="right">{row.t2mv}</TableCell>
                   <TableCell align="right">{`${row.ppmv}%`}</TableCell>
