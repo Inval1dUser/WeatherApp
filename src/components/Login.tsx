@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { set } from "zod";
 
 //material UI
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
+import FormHelperText from "@mui/material/FormHelperText";
+import CircularProgress from "@mui/material/CircularProgress";
 
 type LoginProps = {
   onSuccess: () => void;
@@ -13,36 +14,39 @@ type LoginProps = {
 
 export default function Login({ onSuccess }: LoginProps) {
   const [message, setMessage] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+  const hasSpecialChar = /[!@#$%^&*]/.test(password);
+
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const { username, password, rememberMe } = event.currentTarget
-      .elements as typeof event.currentTarget.elements & {
-      username: HTMLInputElement;
-      password: HTMLInputElement;
-      rememberMe: HTMLInputElement;
-    };
+    if (isLoading) return;
 
-    const formData = {
-      username: username.value,
-      password: password.value,
-      rememberMe: rememberMe.checked,
-    };
-
-    fetch("/api/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    }).then(async (res) => {
+    setIsLoading(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username, password, rememberMe }),
+      });
       if (!res.ok) {
         const data = await res.json();
         setMessage(data.error ?? "Login failed");
         return;
       }
-      onSuccess();
-    });
+    } catch {
+      setMessage("Unable to connect to the server. Please try again.");
+      return;
+    } finally {
+      setIsLoading(false);
+    }
+    onSuccess();
   };
 
   return (
@@ -50,7 +54,14 @@ export default function Login({ onSuccess }: LoginProps) {
       <div className="auth-modal__fields">
         <label>
           Username
-          <input name="username" type="text" autoComplete="username" required />
+          <input
+            name="username"
+            type="text"
+            autoComplete="username"
+            required
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
         </label>
         <label>
           Password
@@ -59,12 +70,24 @@ export default function Login({ onSuccess }: LoginProps) {
             type="password"
             autoComplete="current-password"
             required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
+          {password.length > 0 && !hasSpecialChar && (
+            <FormHelperText>
+              Password must contain at least one special character (!@#$%^&*).
+            </FormHelperText>
+          )}
         </label>
-
         <FormGroup>
           <FormControlLabel
-            control={<Checkbox name="rememberMe" />}
+            control={
+              <Checkbox
+                name="rememberMe"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+              />
+            }
             label="Remember me"
             sx={{
               "&&": {
@@ -82,8 +105,18 @@ export default function Login({ onSuccess }: LoginProps) {
 
         {message && <p role="status">{message}</p>}
       </div>
-      <button className="auth-modal__submit" type="submit">
-        Login
+      <button
+        className="auth-modal__submit"
+        type="submit"
+        disabled={isLoading}
+        aria-busy={isLoading}
+        aria-label={isLoading ? "Logging in" : "Login"}
+      >
+        {isLoading ? (
+          <CircularProgress size={18} thickness={4} color="inherit" />
+        ) : (
+          "Login"
+        )}
       </button>
     </form>
   );
