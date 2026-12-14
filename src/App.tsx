@@ -20,7 +20,7 @@ function App() {
 
       <section id='data-display'>
         <div className='spacer'></div>
-        <WeatherTables />
+        <WeatherTables/>
         <div className='spacer'></div>
       </section>
       <div className="ticks"></div>

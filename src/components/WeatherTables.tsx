@@ -6,26 +6,68 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { Box } from '@mui/material';
+import { getWeather } from '../api/client';
+import { createOpenMeteoParamsBuilder } from '../api/openmeteo/OpenMeteoParamsBuilder';
+import type { DailyVariable } from '../types/openmeteo/paramTypes';
+import { useContext, useEffect, useState } from 'react';
+import { LocationContext } from '../main';
 
-function createData(
-  name: string,
-  calories: number,
-  fat: number,
-  carbs: number,
-  protein: number,
-) {
-  return { name, calories, fat, carbs, protein };
+interface Location {
+  lat: number,
+  lon: number
 }
 
-const rows = [
-  createData('Frozen yoghurt', 159, 6.0, 24, 4.0),
-  createData('Ice cream sandwich', 237, 9.0, 37, 4.3),
-  createData('Eclair', 262, 16.0, 24, 6.0),
-  createData('Cupcake', 305, 3.7, 67, 4.3),
-  createData('Gingerbread', 356, 16.0, 49, 3.9),
-];
+interface Row {
+  t: Date;
+  t2mv: string | undefined;
+  ppmv: string | undefined;
+  rh2mv: string | undefined;
+  ws10mv: string | undefined;
+}
+
+async function getDataAsRows(loc: Location): Promise<Row[]> {
+  const daily: DailyVariable[] = [
+    "temperature_2m_mean",
+    "precipitation_probability_max",
+    "relative_humidity_2m_mean",
+    "wind_speed_10m_max"
+  ];
+  
+  const builder = createOpenMeteoParamsBuilder()
+    .setDaily(daily)
+    .setUnit("fahrenheit")
+    .set("wind_speed_unit", "mph");
+  
+  const data = await getWeather(loc.lat, loc.lon, builder);
+
+  const dd0 = data.daily(daily[0]);
+  const time = dd0?.time;
+  const t2m = dd0?.value;
+  const ppm = data.daily(daily[1])?.value;
+  const rh2m = data.daily(daily[2])?.value;
+  const ws10m = data.daily(daily[3])?.value;
+
+  if (!(time && t2m && ppm && rh2m && ws10m)) return [];
+
+  const rows = time.map((t, i) => {
+    const t2mv = t2m.at(i)?.toFixed(2);
+    const ppmv = ppm.at(i)?.toFixed(2);
+    const rh2mv = rh2m.at(i)?.toFixed(2);
+    const ws10mv = ws10m.at(i)?.toFixed(2);
+    return { t, t2mv, ppmv, rh2mv, ws10mv };
+  });
+
+  return rows;
+}
 
 export default function WeatherTables() {
+  const { location } = useContext(LocationContext);
+  const [rows, setRows] = useState<Row[]>([]);
+
+  useEffect(() => {
+    getDataAsRows(location).then((res) => setRows(res));
+  }, [location]);
+
   return (
     <Box
       sx={{
@@ -42,23 +84,23 @@ export default function WeatherTables() {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Dessert (100g serving)</TableCell>
-                <TableCell align="right">Calories</TableCell>
-                <TableCell align="right">Fat&nbsp;(g)</TableCell>
-                <TableCell align="right">Carbs&nbsp;(g)</TableCell>
-                <TableCell align="right">Protein&nbsp;(g)</TableCell>
+                <TableCell align="right"></TableCell>
+                <TableCell align="right">Temperature&nbsp;(°F)</TableCell>
+                <TableCell align="right">Precipitation</TableCell>
+                <TableCell align="right">Humidity</TableCell>
+                <TableCell align="right">Wind&nbsp;(mph)</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {rows.map((row) => (
-                <TableRow key={row.name}>
+                <TableRow key={row.t.toDateString()}>
                   <TableCell component="th" scope="row">
-                    {row.name}
+                    {row.t.toDateString()}
                   </TableCell>
-                  <TableCell align="right">{row.calories}</TableCell>
-                  <TableCell align="right">{row.fat}</TableCell>
-                  <TableCell align="right">{row.carbs}</TableCell>
-                  <TableCell align="right">{row.protein}</TableCell>
+                  <TableCell align="right">{row.t2mv}</TableCell>
+                  <TableCell align="right">{row.ppmv}</TableCell>
+                  <TableCell align="right">{row.rh2mv}</TableCell>
+                  <TableCell align="right">{row.ws10mv}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -72,23 +114,23 @@ export default function WeatherTables() {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Dessert (100g serving)</TableCell>
-                <TableCell align="right">Calories</TableCell>
-                <TableCell align="right">Fat&nbsp;(g)</TableCell>
-                <TableCell align="right">Carbs&nbsp;(g)</TableCell>
-                <TableCell align="right">Protein&nbsp;(g)</TableCell>
+                <TableCell align="right"></TableCell>
+                <TableCell align="right">Temperature&nbsp;(°F)</TableCell>
+                <TableCell align="right">Precipitation</TableCell>
+                <TableCell align="right">Humidity</TableCell>
+                <TableCell align="right">Wind&nbsp;(mph)</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {rows.map((row) => (
-                <TableRow key={row.name}>
+                <TableRow key={row.t.toDateString()}>
                   <TableCell component="th" scope="row">
-                    {row.name}
+                    {row.t.toDateString()}
                   </TableCell>
-                  <TableCell align="right">{row.calories}</TableCell>
-                  <TableCell align="right">{row.fat}</TableCell>
-                  <TableCell align="right">{row.carbs}</TableCell>
-                  <TableCell align="right">{row.protein}</TableCell>
+                  <TableCell align="right">{row.t2mv}</TableCell>
+                  <TableCell align="right">{row.ppmv}</TableCell>
+                  <TableCell align="right">{row.rh2mv}</TableCell>
+                  <TableCell align="right">{row.ws10mv}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
