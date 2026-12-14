@@ -15,7 +15,6 @@ export default function Register({ onSuccess }: RegisterProps) {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const passHasSpecialChar = /[!@#$%^&*]/.test(password);
-  const confirmPassHasSpecialChar = /[!@#$%^&*]/.test(confirmPassword);
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
