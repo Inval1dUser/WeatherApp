@@ -3,7 +3,6 @@ import type { CookieOptions, Response } from 'express';
 /** Name of the cookie that carries the auth token (a JWT or session id). */
 export const AUTH_COOKIE_NAME = 'auth_token';
 
-const ONE_DAY_SECONDS = 60 * 60 * 24;
 
 export interface AuthCookieOptions {
   ageInSeconds?: number; // defaults to 24 hours
@@ -35,11 +34,11 @@ export const setCookie = (
   
   options: AuthCookieOptions = {},
 ): void => {
-  const { ageInSeconds = ONE_DAY_SECONDS } = options;
-  res.cookie(AUTH_COOKIE_NAME, token, {
-    ...baseOptions(options),
-    maxAge: ageInSeconds * 1000, // Express expects milliseconds
-  });
+  const cookieOptions = baseOptions(options);
+  if (options.ageInSeconds !== undefined) {
+    cookieOptions.maxAge = options.ageInSeconds * 1000;
+  }
+  res.cookie(AUTH_COOKIE_NAME, token, cookieOptions);
 };
 
 /** Removes the auth cookie (logout). Pass the same options used with `setCookie`. */

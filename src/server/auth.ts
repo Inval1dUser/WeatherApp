@@ -8,6 +8,9 @@ import { AUTH_COOKIE_NAME, clearCookie, setCookie } from './setCookie.ts';
 // so a leaked database can't be used to impersonate anyone.
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
+const ONE_DAY_SECONDS = 24 * 60 * 60;
+const REMEMBER_ME_SECONDS = 30 * ONE_DAY_SECONDS;
+
 export const authRouter = Router();
 
 authRouter.post('/register', async (req, res) => {
@@ -40,7 +43,7 @@ authRouter.post('/register', async (req, res) => {
 
 // US-01: As a user, I want to log into the application so that I can access protected features.
 authRouter.post('/login', async (req, res) => {
-  const { username, password } = req.body ?? {};
+  const { username, password, rememberMe } = req.body ?? {};
   const { rows } = await pool.query(
     'SELECT id, password_hash FROM users WHERE username = $1',
     [typeof username === 'string' ? username : ''],
@@ -51,7 +54,7 @@ authRouter.post('/login', async (req, res) => {
     return res.status(401).json({ error: 'Invalid username or password' });
   }
   
-  await startSession(res, user.id);
+  await startSession(res, user.id, rememberMe === true);
   res.json({ username });
 });
 
@@ -71,14 +74,23 @@ authRouter.get('/me', requireAuth, (_req, res) => {
   res.json({ username: res.locals.username });
 });
 
-async function startSession(res: Response, userId: number) {
+async function startSession(res: Response, userId: number, rememberMe: boolean = false) {
   const token = randomBytes(32).toString('base64url');
   let tokenHash = hashToken(token);
 
-  await pool.query(`INSERT INTO sessions (id, user_id, expires_at) VALUES ($1, $2, now() + interval '1 day')`,
-    [tokenHash, userId], // only the hash goes in the database
+  const duration = rememberMe
+    ? REMEMBER_ME_SECONDS
+    : ONE_DAY_SECONDS;
+
+  await pool.query(
+    `INSERT INTO sessions (id, user_id, expires_at)
+     VALUES ($1, $2, now() + $3 * interval '1 second')`,
+    [tokenHash, userId, duration],
   );
-  setCookie(res, token); // 1 day, HttpOnly, SameSite=Strict
+
+  setCookie(res, token, {
+    ageInSeconds: rememberMe ? duration : undefined,
+  }); 
 }
 
 // use this before any route that needs a logged-in user.
