@@ -39,7 +39,7 @@ export default function Map() {
     const map = new mapboxgl.Map({
       accessToken: import.meta.env.VITE_MAPBOX_ACCESS_TOKEN,
       container,
-      center: [0, 0],
+      center: [-74, 40.77], // New York
       zoom: 9,
     });
 
