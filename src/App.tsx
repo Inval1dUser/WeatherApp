@@ -10,7 +10,6 @@ function App() {
       <section id='center'>
         <div className='options'>
           {/* Put options component here when after impl*/}
-          <p>options</p>
         </div>
         <div className='map'>
           <Map/>
