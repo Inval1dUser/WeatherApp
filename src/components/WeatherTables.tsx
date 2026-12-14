@@ -8,7 +8,7 @@ import Paper from '@mui/material/Paper';
 import { Box, IconButton, TableFooter, TablePagination } from '@mui/material';
 import { getWeather } from '../api/client';
 import { createOpenMeteoParamsBuilder } from '../api/openmeteo/OpenMeteoParamsBuilder';
-import type { DailyVariable, HourlyVariable } from '../types/openmeteo/paramTypes';
+import type { DailyVariable, HourlyVariable, ISODateString } from '../types/openmeteo/paramTypes';
 import { useContext, useEffect, useState } from 'react';
 import { LocationContext } from '../main';
 import FirstPageIcon from '@mui/icons-material/FirstPage';
@@ -65,6 +65,8 @@ async function getDailyDataAsRows(loc: Location): Promise<Row[]> {
 }
 
 async function getHourlyDataAsRows(loc: Location): Promise<Row[]> {
+  const today = new Date().toISOString().split("T")[0] as ISODateString;
+
   const hourly: HourlyVariable[] = [
     "temperature_2m",
     "precipitation_probability",
@@ -74,6 +76,8 @@ async function getHourlyDataAsRows(loc: Location): Promise<Row[]> {
   
   const builder = createOpenMeteoParamsBuilder()
     .setHourly(hourly)
+    .setStartDate(today)
+    .setEndDate(today)
     .setUnit("fahrenheit")
     .set("wind_speed_unit", "mph");
   
@@ -137,28 +141,28 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
         disabled={page === 0}
         aria-label="first page"
       >
-        {<LastPageIcon />}
+        {<FirstPageIcon />}
       </IconButton>
       <IconButton
         onClick={handleBackButtonClick}
         disabled={page === 0}
         aria-label="previous page"
       >
-        {<KeyboardArrowRight />}
+        {<KeyboardArrowLeft />}
       </IconButton>
       <IconButton
         onClick={handleNextButtonClick}
         disabled={page >= Math.ceil(count / rowsPerPage) - 1}
         aria-label="next page"
       >
-        {<KeyboardArrowLeft /> }
+        {<KeyboardArrowRight /> }
       </IconButton>
       <IconButton
         onClick={handleLastPageButtonClick}
         disabled={page >= Math.ceil(count / rowsPerPage) - 1}
         aria-label="last page"
       >
-        {<FirstPageIcon /> }
+        {<LastPageIcon /> }
       </IconButton>
     </Box>
   );

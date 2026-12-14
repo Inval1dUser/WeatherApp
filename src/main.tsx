@@ -9,12 +9,12 @@ import Navbar from "./components/Navbar";
 import Map from "./map/Map.tsx";
 
 export const LocationContext = createContext({
-  location: { lat: 0, lon: 0 },
+  location: { lat: 40.77, lon: -74 },
   setLocation: (_location: { lat: number; lon: number }) => {},
 });
 
 function Root() {
-  const [location, setLocation] = useState({ lat: 0, lon: 0 });
+  const [location, setLocation] = useState({ lat: 40.77, lon: -74 });
 
   return (
     <LocationContext.Provider value={{ location, setLocation }}>
