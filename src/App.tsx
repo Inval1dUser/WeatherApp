@@ -1,5 +1,6 @@
 import './App.css';
 import Navbar from './components/Navbar';
+import OptionsDrawer from './components/OptionsPopup';
 import WeatherTables from './components/WeatherTables';
 import Map from './map/Map';
 
@@ -8,14 +9,10 @@ function App() {
     <div className='app-container'>
       <Navbar />
       <section id='center'>
-        <div className='options'>
-          {/* Put options component here when after impl*/}
-          <p>options</p>
-        </div>
         <div className='map'>
+          <OptionsDrawer />
           <Map/>
         </div>
-        <div className='spacer'></div>
       </section>
 
       <section id='data-display'>
