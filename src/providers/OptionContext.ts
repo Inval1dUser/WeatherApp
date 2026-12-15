@@ -14,7 +14,7 @@ import {
 } from "react";
 import { z } from "zod";
 
-import { getDefaultRange } from "../logic/dateUtils.ts";
+import { getDefaultRange } from "../dateUtils.ts";
 
 export const temperatureLabels: Record<TemperatureUnit, string> = {
   celsius: "°C",

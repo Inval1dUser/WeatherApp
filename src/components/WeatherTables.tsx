@@ -22,19 +22,19 @@ import type {
   ISODateString,
 } from "../types/openmeteo/paramTypes";
 import { useEffect, useState } from "react";
-import { useLocation, type Location } from "../context/LocationContext";
+import { useLocation, type Location } from "../providers/LocationContext";
 import {
   temperatureLabels,
   useOptions,
   windSpeedLabels,
   type Options,
-} from "../context/OptionContext";
+} from "../providers/OptionContext";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import KeyboardArrowLeft from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRight from "@mui/icons-material/KeyboardArrowRight";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import type WeatherData from "../api/openmeteo/WeatherData";
-import { getLocalISODate } from "../logic/dateUtils";
+import { getLocalISODate } from "../dateUtils";
 
 interface Row {
   t: Date;

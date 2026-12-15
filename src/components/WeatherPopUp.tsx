@@ -7,7 +7,7 @@ import {
   useOptions,
   windSpeedLabels,
   type Options,
-} from "../context/OptionContext";
+} from "../providers/OptionContext";
 
 function normalizeDirection(data: WeatherData) {
   const normalized = data.current("wind_direction_10m")?.value ?? 0;

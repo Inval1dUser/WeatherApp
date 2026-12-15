@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { getPasswordError } from "../logic/passwordValidation";
+import { getPasswordError } from "./passwordValidation";
 
 import CircularProgress from "@mui/material/CircularProgress";
 import TextField from "@mui/material/TextField";
@@ -14,7 +14,7 @@ type RegisterProps = {
   onSuccess: () => void;
 };
 
-export default function Register({ onSuccess }: RegisterProps) {
+export default function RegisterForm({ onSuccess }: RegisterProps) {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [username, setUsername] = useState("");

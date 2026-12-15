@@ -1,4 +1,4 @@
-import type { ISODateString } from "../types/openmeteo/paramTypes";
+import type { ISODateString } from "./types/openmeteo/paramTypes";
 
 export function getLocalISODate(date = new Date()): ISODateString {
   const year = date.getFullYear();

@@ -13,8 +13,8 @@ import {
   temperatureLabels,
   useOptions,
   windSpeedLabels,
-} from "../context/OptionContext";
-import { getDefaultRange } from "../logic/dateUtils";
+} from "../providers/OptionContext";
+import { getDefaultRange } from "../dateUtils";
 
 interface OptionDraft {
   startDate: string;

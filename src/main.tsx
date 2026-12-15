@@ -2,13 +2,13 @@ import Box from "@mui/material/Box";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
-import { AuthContext } from "./context/AuthContext.tsx";
+import { AuthContext } from "./AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
-import { OptionProvider } from "./context/OptionContext";
+import { OptionProvider } from "./providers/OptionContext.ts";
 
 import App from "./App.tsx";
 import Navbar from "./components/Navbar";
-import { LocationProvider } from "./context/LocationContext";
+import { LocationProvider } from "./providers/LocationContext.tsx";
 import Map from "./map/Map.tsx";
 import NotFound from "./notFound/NotFound.tsx";
 import { CssBaseline, ThemeProvider } from "@mui/material";

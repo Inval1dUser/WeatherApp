@@ -7,46 +7,46 @@ import {
   type LocationSearchResult,
 } from "../api/openmeteo/Geocoding";
 import AuthModal from "./AuthModal";
-import { useLocation } from "../context/LocationContext";
-import { useAuth } from "../context/AuthContext";
-import { styled, alpha, type Theme } from '@mui/material/styles';
-import AppBar from '@mui/material/AppBar';
-import Box from '@mui/material/Box';
-import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
-import InputBase from '@mui/material/InputBase';
-import SearchIcon from '@mui/icons-material/Search';
-import PendingIcon from '@mui/icons-material/Pending';
-import LoginIcon from '@mui/icons-material/Login';
-import LogoutIcon from '@mui/icons-material/Logout';
+import { useLocation } from "../providers/LocationContext";
+import { useAuth } from "../AuthContext";
+import { styled, alpha, type Theme } from "@mui/material/styles";
+import AppBar from "@mui/material/AppBar";
+import Box from "@mui/material/Box";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
+import InputBase from "@mui/material/InputBase";
+import SearchIcon from "@mui/icons-material/Search";
+import PendingIcon from "@mui/icons-material/Pending";
+import LoginIcon from "@mui/icons-material/Login";
+import LogoutIcon from "@mui/icons-material/Logout";
 import Container from "@mui/material/Container";
 import { Button, IconButton, Stack, Tooltip } from "@mui/material";
 
 import "./Navbar.css";
 
-const Search = styled('div')(({ theme }) => ({
-  position: 'relative',
+const Search = styled("div")(({ theme }) => ({
+  position: "relative",
   borderRadius: theme.shape.borderRadius,
   backgroundColor: alpha(theme.palette.common.white, 0.15),
-  '&:hover': {
+  "&:hover": {
     backgroundColor: alpha(theme.palette.common.white, 0.25),
   },
-  flex: '1 1 0',
+  flex: "1 1 0",
   minWidth: 0,
-  [theme.breakpoints.up('sm')]: {
+  [theme.breakpoints.up("sm")]: {
     marginLeft: theme.spacing(1),
-    width: 'auto',
+    width: "auto",
   },
 }));
 
-const SearchIconWrapper = styled('div')(({ theme }) => ({
+const SearchIconWrapper = styled("div")(({ theme }) => ({
   padding: theme.spacing(0, 2),
-  height: '100%',
-  position: 'absolute',
-  pointerEvents: 'none',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
+  height: "100%",
+  position: "absolute",
+  pointerEvents: "none",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
 }));
 
 type CoordinateInput =
@@ -89,17 +89,17 @@ function parseCoordinateInput(query: string): CoordinateInput {
 }
 
 const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  color: 'inherit',
-  width: '100%',
-  '& .MuiInputBase-input': {
+  color: "inherit",
+  width: "100%",
+  "& .MuiInputBase-input": {
     padding: theme.spacing(1, 1, 1, 0),
     // vertical padding + font size from searchIcon
     paddingLeft: `calc(1em + ${theme.spacing(4)})`,
-    transition: theme.transitions.create('width'),
-    [theme.breakpoints.up('sm')]: {
-      width: '12ch',
-      '&:focus': {
-        width: '20ch',
+    transition: theme.transitions.create("width"),
+    [theme.breakpoints.up("sm")]: {
+      width: "12ch",
+      "&:focus": {
+        width: "20ch",
       },
     },
   },
@@ -228,7 +228,10 @@ export default function Navbar() {
         setAccount({ status: "error", message: "Logout failed." });
       }
     } catch {
-      setAccount({ status: "error", message: "Unable to connect to the server." });
+      setAccount({
+        status: "error",
+        message: "Unable to connect to the server.",
+      });
     }
   };
 
@@ -313,19 +316,27 @@ export default function Navbar() {
                       "aria-label": "Search locations",
                       "aria-autocomplete": "list",
                       "aria-expanded": currentSearchState.results.length > 0,
-                      "aria-controls": currentSearchState.results.length > 0
-                        ? "location-search-results" : undefined,
+                      "aria-controls":
+                        currentSearchState.results.length > 0
+                          ? "location-search-results"
+                          : undefined,
                       "aria-invalid": Boolean(currentSearchState.error),
                       "aria-describedby": currentSearchState.error
-                        ? "location-search-error" : undefined,
+                        ? "location-search-error"
+                        : undefined,
                     }}
                   />
                 </Search>
-                {currentSearchState.status === "loading" && query.length >= 2 && (
-                  <p className="navbar__search-status" role="status" style={{ color: "inherit" }}>
-                    Searching locations...
-                  </p>
-                )}
+                {currentSearchState.status === "loading" &&
+                  query.length >= 2 && (
+                    <p
+                      className="navbar__search-status"
+                      role="status"
+                      style={{ color: "inherit" }}
+                    >
+                      Searching locations...
+                    </p>
+                  )}
                 {currentSearchState.error && (
                   <p
                     id="location-search-error"
@@ -360,7 +371,8 @@ export default function Navbar() {
                                 {[option.admin1, option.admin2, option.country]
                                   .filter(
                                     (part, index, parts) =>
-                                      Boolean(part) && parts.indexOf(part) === index,
+                                      Boolean(part) &&
+                                      parts.indexOf(part) === index,
                                   )
                                   .join(", ") || "Location details unavailable"}
                               </span>
@@ -383,7 +395,13 @@ export default function Navbar() {
                     disabled={isLoading}
                     color="inherit"
                   >
-                    {isLoading ? <PendingIcon /> : isLoggedIn ? <LogoutIcon /> : <LoginIcon />}
+                    {isLoading ? (
+                      <PendingIcon />
+                    ) : isLoggedIn ? (
+                      <LogoutIcon />
+                    ) : (
+                      <LoginIcon />
+                    )}
                   </IconButton>
                 </span>
               </Tooltip>

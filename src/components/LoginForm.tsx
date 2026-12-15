@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { getPasswordError } from "../logic/passwordValidation";
+import { getPasswordError } from "./passwordValidation";
 
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -17,7 +17,7 @@ type LoginProps = {
   onSuccess: () => void;
 };
 
-export default function Login({ onSuccess }: LoginProps) {
+export default function LoginForm({ onSuccess }: LoginProps) {
   const [message, setMessage] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");

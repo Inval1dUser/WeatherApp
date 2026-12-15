@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Login from "./Login";
-import Register from "./Register";
+import LoginForm from "./LoginForm";
+import RegisterForm from "./RegisterForm";
 
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -69,8 +69,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
         </IconButton>
         {
           authMode === "login"
-          ? <Login onSuccess={handleSuccess} />
-          : <Register onSuccess={handleSuccess} />
+          ? <LoginForm onSuccess={handleSuccess} />
+          : <RegisterForm onSuccess={handleSuccess} />
         }
       </DialogContent>
     </Dialog>
@@ -119,9 +119,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
 
 //       {isOpen &&
 //         (authMode === "login" ? (
-//           <Login onSuccess={handleSuccess} />
+//           <LoginForm onSuccess={handleSuccess} />
 //         ) : (
-//           <Register onSuccess={handleSuccess} />
+//           <RegisterForm onSuccess={handleSuccess} />
 //         ))}
 //     </dialog>
 //   );
