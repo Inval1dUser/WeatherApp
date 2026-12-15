@@ -121,7 +121,7 @@ export default function Register({ onSuccess }: RegisterProps) {
             type="submit"
             disabled={isLoading}
             aria-busy={isLoading}
-            aria-label={isLoading ? "Creating Account" : "Create Account"}
+            aria-label={isLoading ? "Registering" : "Register"}
           >
             {isLoading ? (
               <CircularProgress size={18} thickness={4} color="inherit" />
