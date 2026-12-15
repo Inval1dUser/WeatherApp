@@ -17,7 +17,7 @@ type LoginProps = {
   onSuccess: () => void;
 };
 
-export default function Login({ onSuccess }: LoginProps) {
+export default function LoginForm({ onSuccess }: LoginProps) {
   const [message, setMessage] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");

@@ -14,7 +14,7 @@ type RegisterProps = {
   onSuccess: () => void;
 };
 
-export default function Register({ onSuccess }: RegisterProps) {
+export default function RegisterForm({ onSuccess }: RegisterProps) {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [username, setUsername] = useState("");
