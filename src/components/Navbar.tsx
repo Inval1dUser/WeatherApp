@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router";
+import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import AuthModal from "./AuthModal";
 import { useAuth } from "../AuthContext";
 
@@ -70,7 +71,12 @@ const Navbar = () => {
             <path d="m13 13 4 4" />
           </svg>
         </div>
-        {/* Authentication is handled by the parent or the separate modal. */}
+        {!isLoading && isLoggedIn && (
+          <NavLink className="navbar__button navbar__map" to="/map">
+            <MapOutlinedIcon />
+            Map
+          </NavLink>
+        )}
         <button
           className="navbar__button"
           type="button"
