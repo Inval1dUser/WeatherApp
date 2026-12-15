@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
+import { getPasswordError } from "./passwordValidation";
 
 //material UI
 import FormGroup from "@mui/material/FormGroup";
@@ -19,11 +20,17 @@ export default function Login({ onSuccess }: LoginProps) {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const hasSpecialChar = /[!@#$%^&*]/.test(password);
+  const passwordError = getPasswordError(password);
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isLoading) return;
+
+    if (!username.trim()) {
+      setMessage("Enter a username.");
+      return;
+    }
+    if (passwordError) return;
 
     setIsLoading(true);
     setMessage("");
@@ -73,10 +80,8 @@ export default function Login({ onSuccess }: LoginProps) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {password.length > 0 && !hasSpecialChar && (
-            <FormHelperText>
-              Password must contain at least one special character (!@#$%^&*).
-            </FormHelperText>
+          {!message && password && passwordError && (
+            <FormHelperText error role="status">{passwordError}</FormHelperText>
           )}
         </label>
         <FormGroup>

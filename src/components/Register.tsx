@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
+import { getPasswordError } from "./passwordValidation";
 import FormHelperText from "@mui/material/FormHelperText";
 import CircularProgress from "@mui/material/CircularProgress";
 
@@ -14,22 +15,18 @@ export default function Register({ onSuccess }: RegisterProps) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const passHasSpecialChar = /[!@#$%^&*]/.test(password);
+  const passwordError = getPasswordError(password, confirmPassword);
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isLoading) return;
 
-    const fields = new FormData(event.currentTarget);
-    if (fields.get("password") !== fields.get("confirmPassword")) {
-      setMessage("Passwords do not match.");
+    if (!username.trim()) {
+      setMessage("Enter a username.");
       return;
     }
 
-    const formData = {
-      username: fields.get("username") as string,
-      password: fields.get("password") as string,
-    };
+    if (passwordError) return;
 
     setIsLoading(true);
     setMessage("");
@@ -39,7 +36,7 @@ export default function Register({ onSuccess }: RegisterProps) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ username, password }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -91,22 +88,12 @@ export default function Register({ onSuccess }: RegisterProps) {
           />
         </label>
 
-        {password !== confirmPassword ? (
-          <FormHelperText>
-            Password and confirm password do not match.
-          </FormHelperText>
-        ) : (
-          password.length > 0 &&
-          !passHasSpecialChar && (
-            <FormHelperText>
-              Password must contain at least one special character (!@#$%^&*).
-            </FormHelperText>
-          )
+        {!message && password && passwordError && (
+          <FormHelperText error role="status">{passwordError}</FormHelperText>
         )}
 
         {message && <p role="status">{message}</p>}
       </div>
-      {}
       <button
         className="auth-modal__submit"
         type="submit"
