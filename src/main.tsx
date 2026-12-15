@@ -10,7 +10,9 @@ import App from "./App.tsx";
 import Navbar from "./components/Navbar";
 import Map from "./map/Map.tsx";
 import NotFound from "./notFound/NotFound.tsx";
-import AboutUs from "./aboutUs/AboutUs.tsx";
+import { ThemeProvider } from "@mui/material";
+import theme from "./providers/theme.tsx";
+// import AboutUs from "./aboutUs/ AboutUs.tsx";
 
 export const LocationContext = createContext({
   location: { lat: 40.77, lon: -74 },
@@ -49,41 +51,42 @@ function Root() {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, setIsLoggedIn, isLoading }}>
-      <LocationContext.Provider value={{ location, setLocation }}>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/aboutUs" element={<AboutUs />} />
-            <Route path="*" element={<NotFound />} />
-
-            <Route element={<ProtectedRoute />}>
+    <ThemeProvider theme={theme}>
+      <AuthContext.Provider value={{ isLoggedIn, setIsLoggedIn, isLoading }}>
+        <LocationContext.Provider value={{ location, setLocation }}>
+          <BrowserRouter>
+            <Routes>
+              {/* <Route path="/aboutUs" element={<AboutUs />} /> */}
+              <Route path="*" element={<NotFound />} />
               <Route path="/" element={<App />} />
-              <Route
-                path="/map"
-                element={
-                  <Box
-                    sx={{
-                      display: "grid",
-                      gridTemplate: "auto minmax(0, 1fr) / minmax(0, 1fr)",
-                      height: "100dvh",
-                      textAlign: "center",
-                    }}
-                  >
-                    <Navbar />
+              <Route element={<ProtectedRoute />}>
+                <Route
+                  path="/map"
+                  element={
                     <Box
-                      component="main"
-                      sx={{ display: "grid", minHeight: 0 }}
+                      sx={{
+                        display: "grid",
+                        gridTemplate: "auto minmax(0, 1fr) / minmax(0, 1fr)",
+                        height: "100dvh",
+                        textAlign: "center",
+                      }}
                     >
-                      <Map />
+                      <Navbar />
+                      <Box
+                        component="main"
+                        sx={{ display: "grid", minHeight: 0 }}
+                      >
+                        <Map />
+                      </Box>
                     </Box>
-                  </Box>
-                }
-              />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </LocationContext.Provider>
-    </AuthContext.Provider>
+                  }
+                />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </LocationContext.Provider>
+      </AuthContext.Provider>
+    </ThemeProvider>
   );
 }
 
