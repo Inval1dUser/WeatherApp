@@ -1,5 +1,13 @@
-body {
-  margin: 0;
+#root {
+  --text: var(--mui-palette-text-secondary);
+  --text-h: var(--mui-palette-text-primary);
+  --bg: var(--mui-palette-background-paper);
+  --border: var(--mui-palette-divider);
+  --code-bg: var(--mui-palette-action-hover);
+  --social-bg: var(--mui-palette-background-paper);
+  --accent: var(--mui-palette-primary-main);
+  --accent-bg: var(--mui-palette-action-selected);
+  --shadow: var(--mui-shadows-4);
 }
 
 .app-container {
@@ -14,33 +22,25 @@ body {
   flex-direction: row;
   align-items: stretch;
   height: 60vh;
-  min-height: 300px;
+  min-height: 400px;
   gap: 2vw;
   place-content: center;
 }
 
 .map {
+  position: relative;
   display: grid;
-  flex: 10;
+  flex: 1;
   height: 100%;
   width: 100%;
-  border-radius: 15px;
   overflow: hidden;
 }
 
-.options {
-  flex: 1
-}
-
-.spacer {
-  flex: 1
-}
-
 #data-display {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  min-height: 300px;
-  gap: 2vw;
-  place-content: center;
+  text-align: center;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0 clamp(12px, 2vw, 32px) 24px;
 }

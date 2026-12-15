@@ -1,7 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Login from "./Login";
 import Register from "./Register";
-import "./AuthModal.css";
+
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import CloseIcon from '@mui/icons-material/Close';
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
+import Divider from "@mui/material/Divider";
 
 type AuthMode = "login" | "register";
 
@@ -11,21 +19,8 @@ type AuthModalProps = {
   onLoginSuccess: () => void;
 };
 
-const AuthModal = ({ isOpen, onClose, onLoginSuccess }: AuthModalProps) => {
+export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModalProps) {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  // Keep the native dialog in sync with the open state controlled by Navbar.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (isOpen && !dialog.open) {
-      dialog.showModal();
-    } else if (!isOpen && dialog.open) {
-      dialog.close();
-    }
-  }, [isOpen]);
 
   const handleClose = () => {
     // Reopen in login mode even if the dialog was closed from registration.
@@ -35,57 +30,99 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }: AuthModalProps) => {
 
   const handleSuccess = () => {
     onLoginSuccess();
-    dialogRef.current?.close();
+    onClose();
   };
 
   return (
-    <dialog
-      className="auth-modal"
-      ref={dialogRef}
-      aria-labelledby="auth-modal-title"
-      onClose={handleClose}
-    >
-      <div className="auth-modal__header">
-        <h2 id="auth-modal-title">
-          {authMode === "login" ? "Login" : "Register"}
-        </h2>
-        <button
-          className="auth-modal__close"
-          type="button"
-          aria-label="Close"
-          onClick={() => dialogRef.current?.close()}
+    <Dialog open={isOpen} onClose={handleClose}>
+      <DialogTitle>
+        <Stack
+          direction="row"
+          divider={<Divider orientation="vertical" flexItem />}
+          spacing={3}
+          sx={{ display: "flex", justifyContent: "center" }}
         >
-          &times;
-        </button>
-      </div>
-
-      <div className="auth-modal__tabs" aria-label="Account options">
-        <button
-          className={authMode === "login" ? "is-selected" : ""}
-          type="button"
-          aria-pressed={authMode === "login"}
-          onClick={() => setAuthMode("login")}
+          <Button
+            onClick={() => setAuthMode("login")}
+          >
+            Login
+          </Button>
+          <Button
+            onClick={() => setAuthMode("register")}
+          >
+            Register
+          </Button>
+        </Stack>
+      </DialogTitle>
+      <DialogContent dividers>
+        <IconButton
+          aria-label="close"
+          onClick={handleClose}
+          sx={(theme) => ({
+            position: 'absolute',
+            right: 8,
+            top: 8,
+            color: theme.palette.grey[500],
+          })}
         >
-          Login
-        </button>
-        <button
-          className={authMode === "register" ? "is-selected" : ""}
-          type="button"
-          aria-pressed={authMode === "register"}
-          onClick={() => setAuthMode("register")}
-        >
-          Register
-        </button>
-      </div>
-
-      {isOpen &&
-        (authMode === "login" ? (
-          <Login onSuccess={handleSuccess} />
-        ) : (
-          <Register onSuccess={handleSuccess} />
-        ))}
-    </dialog>
+          <CloseIcon />
+        </IconButton>
+        {
+          authMode === "login"
+          ? <Login onSuccess={handleSuccess} />
+          : <Register onSuccess={handleSuccess} />
+        }
+      </DialogContent>
+    </Dialog>
   );
-};
+}
 
-export default AuthModal;
+//   return (
+//     <dialog
+//       className="auth-modal"
+//       ref={dialogRef}
+//       aria-labelledby="auth-modal-title"
+//       onClose={handleClose}
+//     >
+//       <div className="auth-modal__header">
+//         <h2 id="auth-modal-title">
+//           {authMode === "login" ? "Login" : "Register"}
+//         </h2>
+//         <button
+//           className="auth-modal__close"
+//           type="button"
+//           aria-label="Close"
+//           onClick={() => dialogRef.current?.close()}
+//         >
+//           &times;
+//         </button>
+//       </div>
+
+//       <div className="auth-modal__tabs" aria-label="Account options">
+//         <button
+//           className={authMode === "login" ? "is-selected" : ""}
+//           type="button"
+//           aria-pressed={authMode === "login"}
+//           onClick={() => setAuthMode("login")}
+//         >
+//           Login
+//         </button>
+//         <button
+//           className={authMode === "register" ? "is-selected" : ""}
+//           type="button"
+//           aria-pressed={authMode === "register"}
+//           onClick={() => setAuthMode("register")}
+//         >
+//           Register
+//         </button>
+//       </div>
+
+//       {isOpen &&
+//         (authMode === "login" ? (
+//           <Login onSuccess={handleSuccess} />
+//         ) : (
+//           <Register onSuccess={handleSuccess} />
+//         ))}
+//     </dialog>
+//   );
+// };
