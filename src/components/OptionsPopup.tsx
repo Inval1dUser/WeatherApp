@@ -7,6 +7,10 @@ import { Button, Popover, Stack, TextField } from "@mui/material";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import SettingsIcon from "@mui/icons-material/Settings";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
 
 import {
   isOptions,
@@ -61,45 +65,40 @@ export default function OptionsPopup() {
       </ListItemButton>
       <Collapse in={rangeOpen} timeout="auto" unmountOnExit>
         <Stack spacing={1.5} sx={{ px: 2, pt: 1 }}>
-          <TextField
-            id="filled-startDate"
+          <DatePicker
             label="Start Date"
-            type="date"
-            variant="filled"
-            value={startDate}
-            onChange={(event) =>
+            value={startDate ? dayjs(startDate) : null}
+            onChange={(newValue) => {
               setDraft({
                 ...nextOptions,
-                startDate: event.target.value,
+                startDate: newValue?.isValid()
+                  ? newValue.format("YYYY-MM-DD")
+                  : "",
                 useDefaultRange: false,
-              })
-            }
-            slotProps={{
-              inputLabel: { shrink: true },
+              });
             }}
+            slotProps={{ textField: { variant: "filled" } }}
           />
-          <TextField
-            id="filled-endDate"
+          <DatePicker
             label="End Date"
-            type="date"
-            variant="filled"
-            value={endDate}
-            onChange={(event) =>
+            value={endDate ? dayjs(endDate) : null}
+            onChange={(newValue) => {
               setDraft({
                 ...nextOptions,
-                endDate: event.target.value,
+                endDate: newValue?.isValid()
+                  ? newValue.format("YYYY-MM-DD")
+                  : "",
                 useDefaultRange: false,
-              })
-            }
-            error={isInvalidRange}
-            helperText={
-              isInvalidRange
-                ? "End date cannot be earlier than start date."
-                : ""
-            }
+              });
+            }}
             slotProps={{
-              inputLabel: { shrink: true },
-              htmlInput: { min: startDate },
+              textField: {
+                variant: "filled",
+                helperText: isInvalidRange
+                  ? "End date cannot be earlier than start date."
+                  : "",
+                error: isInvalidRange,
+              },
             }}
           />
           <Button
@@ -183,7 +182,9 @@ export default function OptionsPopup() {
           },
         }}
       >
-        {popupList}
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          {popupList}
+        </LocalizationProvider>
       </Popover>
     </>
   );
