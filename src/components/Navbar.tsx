@@ -8,7 +8,7 @@ import {
 } from "../api/openmeteo/Geocoding";
 import AuthModal from "./AuthModal";
 import { useLocation } from "../context/LocationContext";
-import { useAuth } from "../AuthContext";
+import { useAuth } from "../context/AuthContext";
 import "./Navbar.css";
 
 type CoordinateInput =
@@ -16,6 +16,10 @@ type CoordinateInput =
   | { kind: "incomplete" }
   | { kind: "invalid" }
   | { kind: "coordinates"; lat: number; lon: number };
+
+type AccountState =
+  | { status: "idle" | "login" }
+  | { status: "error"; message: string };
 
 interface LocationSearchState {
   query: string;
@@ -47,14 +51,13 @@ function parseCoordinateInput(query: string): CoordinateInput {
 }
 
 const Navbar = () => {
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [account, setAccount] = useState<AccountState>({ status: "idle" });
   const [searchQuery, setSearchQuery] = useState("");
   const [searchState, setSearchState] = useState<LocationSearchState>({
     query: "",
     status: "idle",
     results: [],
   });
-  const [authError, setAuthError] = useState("");
   const { setLocation } = useLocation();
   const { isLoggedIn, setIsLoggedIn, isLoading } = useAuth();
   const navigate = useNavigate();
@@ -103,7 +106,8 @@ const Navbar = () => {
           query,
           status: "error",
           results: [],
-          error: "Coordinates must be within valid latitude and longitude ranges.",
+          error:
+            "Coordinates must be within valid latitude and longitude ranges.",
         });
         return;
       }
@@ -152,13 +156,12 @@ const Navbar = () => {
   };
 
   const handleAccountAction = async () => {
-    setAuthError("");
-
     if (!isLoggedIn) {
-      setIsAuthOpen(true);
+      setAccount({ status: "login" });
       return;
     }
 
+    setAccount({ status: "idle" });
     try {
       const res = await fetch("/api/logout", {
         method: "POST",
@@ -167,10 +170,10 @@ const Navbar = () => {
       if (res.ok) {
         setIsLoggedIn(false);
       } else {
-        setAuthError("Logout failed.");
+        setAccount({ status: "error", message: "Logout failed." });
       }
     } catch {
-      setAuthError("Unable to connect to the server.");
+      setAccount({ status: "error", message: "Unable to connect to the server." });
     }
   };
 
@@ -182,7 +185,9 @@ const Navbar = () => {
 
       {/* Keep this placeholder until we decide between news or page links. */}
       <section>
-        <span>Breaking News (temp)</span>
+        <span>
+          <Link to="/aboutUs">About Us</Link>
+        </span>
       </section>
 
       <nav className="navbar__actions" aria-label="Main navigation">
@@ -236,34 +241,40 @@ const Navbar = () => {
           )}
           {currentSearchState.status === "results" &&
             currentSearchState.results.length > 0 && (
-            <div className="navbar__search-results">
-              <p className="navbar__search-results-heading">Choose a location</p>
-              <ul id="location-search-results">
-                {currentSearchState.results.map((option) => (
-                  <li key={`${option.name}-${option.latitude}-${option.longitude}`}>
-                    <button
-                      type="button"
-                      onClick={() => handleLocationSelect(option)}
+              <div className="navbar__search-results">
+                <p className="navbar__search-results-heading">
+                  Choose a location
+                </p>
+                <ul id="location-search-results">
+                  {currentSearchState.results.map((option) => (
+                    <li
+                      key={`${option.name}-${option.latitude}-${option.longitude}`}
                     >
-                      <span className="navbar__search-result-name">
-                        {option.name}
-                      </span>
-                      <span className="navbar__search-result-detail">
-                        {[option.admin1, option.admin2, option.country]
-                          .filter((part, index, parts) =>
-                            Boolean(part) && parts.indexOf(part) === index
-                          )
-                          .join(", ") || "Location details unavailable"}
-                      </span>
-                      <span className="navbar__search-result-coordinates">
-                        {option.latitude.toFixed(3)}, {option.longitude.toFixed(3)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+                      <button
+                        type="button"
+                        onClick={() => handleLocationSelect(option)}
+                      >
+                        <span className="navbar__search-result-name">
+                          {option.name}
+                        </span>
+                        <span className="navbar__search-result-detail">
+                          {[option.admin1, option.admin2, option.country]
+                            .filter(
+                              (part, index, parts) =>
+                                Boolean(part) && parts.indexOf(part) === index,
+                            )
+                            .join(", ") || "Location details unavailable"}
+                        </span>
+                        <span className="navbar__search-result-coordinates">
+                          {option.latitude.toFixed(3)},{" "}
+                          {option.longitude.toFixed(3)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
         </div>
         {!isLoading && isLoggedIn && (
           <NavLink className="navbar__button navbar__map" to="/map">
@@ -282,16 +293,16 @@ const Navbar = () => {
       </nav>
 
       <AuthModal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
+        isOpen={account.status === "login"}
+        onClose={() => setAccount({ status: "idle" })}
         onLoginSuccess={() => {
           setIsLoggedIn(true);
           navigate("/", { replace: true });
         }}
       />
-      {authError && (
+      {account.status === "error" && (
         <p className="navbar__auth-error" role="alert">
-          {authError}
+          {account.message}
         </p>
       )}
     </header>

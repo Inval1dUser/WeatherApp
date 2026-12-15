@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { getPasswordError } from "./passwordValidation";
+import { getPasswordError } from "../logic/passwordValidation";
 
 //material UI
 import FormGroup from "@mui/material/FormGroup";
@@ -81,7 +81,9 @@ export default function Login({ onSuccess }: LoginProps) {
             onChange={(e) => setPassword(e.target.value)}
           />
           {!message && password && passwordError && (
-            <FormHelperText error role="status">{passwordError}</FormHelperText>
+            <FormHelperText error role="status">
+              {passwordError}
+            </FormHelperText>
           )}
         </label>
         <FormGroup>

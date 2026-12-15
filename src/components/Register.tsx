@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { getPasswordError } from "./passwordValidation";
+import { getPasswordError } from "../logic/passwordValidation";
 import FormHelperText from "@mui/material/FormHelperText";
 import CircularProgress from "@mui/material/CircularProgress";
 
@@ -89,7 +89,9 @@ export default function Register({ onSuccess }: RegisterProps) {
         </label>
 
         {!message && password && passwordError && (
-          <FormHelperText error role="status">{passwordError}</FormHelperText>
+          <FormHelperText error role="status">
+            {passwordError}
+          </FormHelperText>
         )}
 
         {message && <p role="status">{message}</p>}

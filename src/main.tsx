@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
-import { AuthContext } from "./AuthContext";
+import { AuthContext } from "./logic/AuthContext.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 
 import "./index.css";
@@ -49,8 +49,9 @@ function Root() {
         <BrowserRouter>
           <Routes>
             <Route path="/aboutUs" element={<AboutUs />} />
+            <Route path="/" element={<App />} />
             <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<App />} />
+              
               <Route
                 path="/map"
                 element={
