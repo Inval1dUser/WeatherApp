@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { getPasswordError } from "./passwordValidation";
+import { getPasswordError } from "../providers/passwordValidation";
 
 import CircularProgress from "@mui/material/CircularProgress";
 import TextField from "@mui/material/TextField";
@@ -21,7 +21,9 @@ export default function RegisterForm({ onSuccess }: RegisterProps) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordTyped, setPasswordTyped] = useState(false);
-  const passwordError = passwordTyped ? getPasswordError(password, confirmPassword) : "";
+  const passwordError = passwordTyped
+    ? getPasswordError(password, confirmPassword)
+    : "";
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -80,13 +82,11 @@ export default function RegisterForm({ onSuccess }: RegisterProps) {
             setPasswordTyped(true);
           }}
           error={
-            Boolean(passwordError)
-            && passwordError !== "Passwords do not match."
+            Boolean(passwordError) &&
+            passwordError !== "Passwords do not match."
           }
           helperText={
-            passwordError !== "Passwords do not match."
-            ? passwordError
-            : ""
+            passwordError !== "Passwords do not match." ? passwordError : ""
           }
         />
         <TextField
@@ -99,9 +99,7 @@ export default function RegisterForm({ onSuccess }: RegisterProps) {
           onChange={(event) => setConfirmPassword(event.target.value)}
           error={passwordError === "Passwords do not match."}
           helperText={
-            passwordError === "Passwords do not match."
-            ? passwordError
-            : ""
+            passwordError === "Passwords do not match." ? passwordError : ""
           }
         />
 

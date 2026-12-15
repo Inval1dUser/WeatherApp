@@ -35,7 +35,7 @@ import KeyboardArrowLeft from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRight from "@mui/icons-material/KeyboardArrowRight";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import type WeatherData from "../api/openmeteo/WeatherData";
-import { getLocalISODate } from "../dateUtils";
+import { getLocalISODate } from "../providers/dateUtils";
 
 interface Row {
   t: Date;
@@ -297,7 +297,11 @@ export default function WeatherTables() {
       }}
     >
       {currentWeatherState.status === "loading" && (
-        <Typography role="status" color="text.secondary" sx={{ textAlign: "center" }}>
+        <Typography
+          role="status"
+          color="text.secondary"
+          sx={{ textAlign: "center" }}
+        >
           Loading weather data...
         </Typography>
       )}
@@ -425,7 +429,9 @@ export default function WeatherTables() {
                 borderTopColor: "primary.main",
               }}
             >
-              <CardContent sx={{ textAlign: "center", "&:last-child": { pb: 2 } }}>
+              <CardContent
+                sx={{ textAlign: "center", "&:last-child": { pb: 2 } }}
+              >
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                   {weekdayFormatter.format(row.t)}
                 </Typography>

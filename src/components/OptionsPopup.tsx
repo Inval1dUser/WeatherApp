@@ -14,7 +14,7 @@ import {
   useOptions,
   windSpeedLabels,
 } from "../providers/OptionContext";
-import { getDefaultRange } from "../dateUtils";
+import { getDefaultRange } from "../providers/dateUtils";
 
 interface OptionDraft {
   startDate: string;
@@ -54,10 +54,7 @@ export default function OptionsPopup() {
     setAnchorEl(null);
   };
   const popupList = (
-    <List
-      component="div"
-      sx={{ width: 280, maxWidth: "100%" }}
-    >
+    <List component="div" sx={{ width: 280, maxWidth: "100%" }}>
       <ListItemButton onClick={toggleRange} aria-expanded={rangeOpen}>
         <ListItemText primary="Range" />
         {rangeOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
