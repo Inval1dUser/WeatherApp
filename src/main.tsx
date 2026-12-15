@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import { createContext, StrictMode, useState, useEffect } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { AuthContext } from "./AuthContext";
@@ -8,19 +8,14 @@ import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import "./index.css";
 import App from "./App.tsx";
 import Navbar from "./components/Navbar";
+import { LocationProvider } from "./context/LocationContext";
 import Map from "./map/Map.tsx";
 import NotFound from "./notFound/NotFound.tsx";
 import AboutUs from "./aboutUs/AboutUs.tsx";
 
-export const LocationContext = createContext({
-  location: { lat: 40.77, lon: -74 },
-  setLocation: (_location: { lat: number; lon: number }) => {},
-});
-
 function Root() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [location, setLocation] = useState({ lat: 40.77, lon: -74 });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -50,12 +45,10 @@ function Root() {
 
   return (
     <AuthContext.Provider value={{ isLoggedIn, setIsLoggedIn, isLoading }}>
-      <LocationContext.Provider value={{ location, setLocation }}>
+      <LocationProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/aboutUs" element={<AboutUs />} />
-            <Route path="*" element={<NotFound />} />
-
             <Route element={<ProtectedRoute />}>
               <Route path="/" element={<App />} />
               <Route
@@ -80,9 +73,10 @@ function Root() {
                 }
               />
             </Route>
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
-      </LocationContext.Provider>
+      </LocationProvider>
     </AuthContext.Provider>
   );
 }
