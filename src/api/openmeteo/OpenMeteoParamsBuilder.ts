@@ -117,6 +117,11 @@ export class OpenMeteoParamsBuilder {
             throw new Error("start_date and end_date must be set/unset together.");
         }
 
+        const { start_date, end_date } = this.params;
+        if (start_date && end_date && end_date < start_date) {
+            throw new Error("End date cannot be earlier than start date.");
+        }
+
 		return {
             ...this.params,
             latitude: lat,

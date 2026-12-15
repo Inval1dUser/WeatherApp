@@ -2,8 +2,9 @@ import Box from "@mui/material/Box";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
-import { AuthContext } from "./logic/AuthContext.tsx";
+import { AuthContext } from "./context/AuthContext.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
+import { OptionProvider } from "./context/OptionContext";
 
 import "./index.css";
 import App from "./App.tsx";
@@ -46,37 +47,38 @@ function Root() {
   return (
     <AuthContext.Provider value={{ isLoggedIn, setIsLoggedIn, isLoading }}>
       <LocationProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/aboutUs" element={<AboutUs />} />
-            <Route path="/" element={<App />} />
-            <Route element={<ProtectedRoute />}>
-              
-              <Route
-                path="/map"
-                element={
-                  <Box
-                    sx={{
-                      display: "grid",
-                      gridTemplate: "auto minmax(0, 1fr) / minmax(0, 1fr)",
-                      height: "100dvh",
-                      textAlign: "center",
-                    }}
-                  >
-                    <Navbar />
+        <OptionProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/aboutUs" element={<AboutUs />} />
+              <Route path="/" element={<App />} />
+              <Route element={<ProtectedRoute />}>
+                <Route
+                  path="/map"
+                  element={
                     <Box
-                      component="main"
-                      sx={{ display: "grid", minHeight: 0 }}
+                      sx={{
+                        display: "grid",
+                        gridTemplate: "auto minmax(0, 1fr) / minmax(0, 1fr)",
+                        height: "100dvh",
+                        textAlign: "center",
+                      }}
                     >
-                      <Map />
+                      <Navbar />
+                      <Box
+                        component="main"
+                        sx={{ display: "grid", minHeight: 0 }}
+                      >
+                        <Map />
+                      </Box>
                     </Box>
-                  </Box>
-                }
-              />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </OptionProvider>
       </LocationProvider>
     </AuthContext.Provider>
   );

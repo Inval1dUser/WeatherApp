@@ -1,20 +1,42 @@
-import { useState, type MouseEvent } from 'react';
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemText from '@mui/material/ListItemText';
-import Collapse from '@mui/material/Collapse';
-import { Button, Popover, TextField } from '@mui/material';
+import { useState, type MouseEvent } from "react";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
+import Collapse from "@mui/material/Collapse";
+import { Button, Popover, Stack, TextField } from "@mui/material";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import SettingsIcon from "@mui/icons-material/Settings";
 
+import {
+  isOptions,
+  temperatureLabels,
+  useOptions,
+  windSpeedLabels,
+} from "../context/OptionContext";
+import { getDefaultRange } from "../logic/dateUtils";
+
+interface OptionDraft {
+  startDate: string;
+  endDate: string;
+  temperatureUnit: string;
+  windSpeedUnit: string;
+  useDefaultRange: boolean;
+}
+
 export default function OptionsPopup() {
-  const [popupOpen, setPopupOpen] = useState(false);
-  const [rangeOpen, setRangeOpen] = useState(false);
+  const [rangeOpen, setRangeOpen] = useState(true);
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
-  const togglePopup = (event: MouseEvent<HTMLButtonElement>) => {
-    setPopupOpen(!popupOpen);
+  const { options, setOptions } = useOptions();
+
+  const [draft, setDraft] = useState<OptionDraft>(options);
+  const { startDate, endDate } = draft.useDefaultRange
+    ? getDefaultRange()
+    : draft;
+
+  const openPopup = (event: MouseEvent<HTMLButtonElement>) => {
+    setDraft(options);
     setAnchorEl(event.currentTarget);
   };
 
@@ -22,63 +44,150 @@ export default function OptionsPopup() {
     setRangeOpen(!rangeOpen);
   };
 
+  const isInvalidRange =
+    startDate !== "" && endDate !== "" && endDate < startDate;
+
+  const nextOptions = { ...draft, startDate, endDate };
+  const handleApply = () => {
+    if (!isOptions(nextOptions)) return;
+    setOptions(nextOptions);
+    setAnchorEl(null);
+  };
   const popupList = (
     <List
-      sx={{ width: '200px', bgcolor: 'background.paper' }}
-      component="nav"
-      aria-labelledby="nested-list-subheader"
+      component="div"
+      sx={{ width: 280, maxWidth: "100%", colorScheme: "light" }}
     >
-      <ListItemButton onClick={toggleRange}>
+      <ListItemButton onClick={toggleRange} aria-expanded={rangeOpen}>
         <ListItemText primary="Range" />
         {rangeOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
       </ListItemButton>
       <Collapse in={rangeOpen} timeout="auto" unmountOnExit>
-        <List component="div" disablePadding>
+        <Stack spacing={1.5} sx={{ px: 2, pt: 1 }}>
           <TextField
             id="filled-startDate"
-            label="from: mm-dd-yyyy"
+            label="Start Date"
+            type="date"
             variant="filled"
-            />
+            value={startDate}
+            onChange={(event) =>
+              setDraft({
+                ...nextOptions,
+                startDate: event.target.value,
+                useDefaultRange: false,
+              })
+            }
+            slotProps={{
+              inputLabel: { shrink: true },
+            }}
+          />
           <TextField
             id="filled-endDate"
-            label="to: mm-dd-yyyy"
+            label="End Date"
+            type="date"
             variant="filled"
+            value={endDate}
+            onChange={(event) =>
+              setDraft({
+                ...nextOptions,
+                endDate: event.target.value,
+                useDefaultRange: false,
+              })
+            }
+            error={isInvalidRange}
+            helperText={
+              isInvalidRange
+                ? "End date cannot be earlier than start date."
+                : ""
+            }
+            slotProps={{
+              inputLabel: { shrink: true },
+              htmlInput: { min: startDate },
+            }}
           />
-        </List>
+          <Button
+            size="small"
+            onClick={() => setDraft({ ...draft, useDefaultRange: true })}
+          >
+            Use next 7 days
+          </Button>
+        </Stack>
       </Collapse>
+      <Stack spacing={2} sx={{ p: 2, pb: 1 }}>
+        <TextField
+          select
+          label="Temperature"
+          size="small"
+          value={draft.temperatureUnit}
+          onChange={(event) =>
+            setDraft({ ...draft, temperatureUnit: event.target.value })
+          }
+          slotProps={{ select: { native: true } }}
+        >
+          {Object.entries(temperatureLabels).map(([unit, label]) => (
+            <option key={unit} value={unit}>
+              {label}
+            </option>
+          ))}
+        </TextField>
+        <TextField
+          select
+          label="Wind speed"
+          size="small"
+          value={draft.windSpeedUnit}
+          onChange={(event) =>
+            setDraft({ ...draft, windSpeedUnit: event.target.value })
+          }
+          slotProps={{ select: { native: true } }}
+        >
+          {Object.entries(windSpeedLabels).map(([unit, label]) => (
+            <option key={unit} value={unit}>
+              {label}
+            </option>
+          ))}
+        </TextField>
+        <Button
+          variant="contained"
+          disabled={!isOptions(nextOptions)}
+          onClick={handleApply}
+        >
+          Apply
+        </Button>
+      </Stack>
     </List>
   );
 
   return (
     <>
-    <Button
-      variant="contained"
-      size="small"
-      onClick={togglePopup}
-      sx={{
-        position: 'absolute',
-        top: 12,
-        left: 12,
-        zIndex: 1000,
-      }}
-    >
-      <SettingsIcon />
-    </Button>
-    <Popover
-      open={popupOpen}
-      anchorEl={anchorEl}
-      onClose={() => setPopupOpen(false)}
-      slotProps={{
-        paper: {
-          sx: {
-            borderRadius: '8px',
-            m: 1
+      <Button
+        variant="contained"
+        size="small"
+        aria-label="Weather options"
+        onClick={openPopup}
+        sx={{
+          position: "absolute",
+          top: 12,
+          left: 12,
+          zIndex: 1000,
+        }}
+      >
+        <SettingsIcon />
+      </Button>
+      <Popover
+        open={Boolean(anchorEl)}
+        anchorEl={anchorEl}
+        onClose={() => setAnchorEl(null)}
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: "8px",
+              m: 1,
+            },
           },
-        },
-      }}
-    >
-      {popupList}
-    </Popover>
+        }}
+      >
+        {popupList}
+      </Popover>
     </>
   );
 }

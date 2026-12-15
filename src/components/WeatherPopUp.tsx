@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
 
-import { createOpenMeteoParamsBuilder } from "../api/openmeteo/OpenMeteoParamsBuilder";
-import { getWeather } from "../api/client";
+import { getWeatherPopup } from "../api/client";
 import type WeatherData from "../api/openmeteo/WeatherData";
+import {
+  temperatureLabels,
+  useOptions,
+  windSpeedLabels,
+  type Options,
+} from "../context/OptionContext";
 
 function normalizeDirection(data: WeatherData) {
   const normalized = data.current("wind_direction_10m")?.value ?? 0;
@@ -17,6 +22,29 @@ export default function WeatherPopUp({
   coordinates: [number, number];
 }) {
   const [latitude, longitude] = coordinates;
+  const {
+    options: { temperatureUnit, windSpeedUnit },
+  } = useOptions();
+  return (
+    <CurrentWeather
+      key={`${latitude},${longitude},${temperatureUnit},${windSpeedUnit}`}
+      latitude={latitude}
+      longitude={longitude}
+      temperatureUnit={temperatureUnit}
+      windSpeedUnit={windSpeedUnit}
+    />
+  );
+}
+
+function CurrentWeather({
+  latitude,
+  longitude,
+  temperatureUnit,
+  windSpeedUnit,
+}: Pick<Options, "temperatureUnit" | "windSpeedUnit"> & {
+  latitude: number;
+  longitude: number;
+}) {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [error, setError] = useState(false); // should probably check all values for null
   useEffect(() => {
@@ -24,20 +52,14 @@ export default function WeatherPopUp({
 
     async function fetchWeather() {
       try {
-        const paramsBuilder = createOpenMeteoParamsBuilder()
-          .setCurrent([
-            "weather_code",
-            "temperature_2m",
-            "precipitation_probability",
-            "wind_speed_10m",
-            "wind_direction_10m",
-          ])
-          .set("wind_speed_unit", "ms");
-
-        const weatherData = await getWeather(
+        const weatherData = await getWeatherPopup(
           latitude,
           longitude,
-          paramsBuilder,
+          (builder) => {
+            builder
+              .setUnit(temperatureUnit)
+              .set("wind_speed_unit", windSpeedUnit);
+          },
         );
         if (!controller.signal.aborted) setWeather(weatherData);
       } catch (error) {
@@ -50,7 +72,7 @@ export default function WeatherPopUp({
 
     fetchWeather();
     return () => controller.abort();
-  }, [latitude, longitude]);
+  }, [latitude, longitude, temperatureUnit, windSpeedUnit]);
 
   return (
     <div
@@ -71,8 +93,8 @@ export default function WeatherPopUp({
             alt="Weather Icon"
           />
           <div>
-            Temperature:{" "}
-            {weather.current("temperature_2m")?.value.toFixed(1) + "°C"}
+            Temperature: {weather.current("temperature_2m")?.value.toFixed(1)}
+            {temperatureLabels[temperatureUnit]}
           </div>
           <div>
             Rain Probability:
@@ -81,8 +103,8 @@ export default function WeatherPopUp({
               "%"}
           </div>
           <div>
-            Wind Speed:
-            {" " + weather.current("wind_speed_10m")?.value.toFixed(1) + " m/s"}
+            Wind Speed: {weather.current("wind_speed_10m")?.value.toFixed(1)}{" "}
+            {windSpeedLabels[windSpeedUnit]}
           </div>
           <div>
             Wind Direction:
