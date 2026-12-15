@@ -44,3 +44,13 @@ body {
   gap: 2vw;
   place-content: center;
 }
+
+.about-body {
+  font-size: 0.95rem;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .about-body {
+    font-size: clamp(0.7rem, 2.4vw, 0.95rem);
+  }
+}
