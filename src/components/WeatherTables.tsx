@@ -1,11 +1,19 @@
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Paper from '@mui/material/Paper';
-import { Box, IconButton, TableFooter, TablePagination } from '@mui/material';
+import {
+  Box,
+  Card,
+  CardContent,
+  IconButton,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableFooter,
+  TableHead,
+  TablePagination,
+  TableRow,
+  Typography,
+} from '@mui/material';
 import { getWeather } from '../api/client';
 import { createOpenMeteoParamsBuilder } from '../api/openmeteo/OpenMeteoParamsBuilder';
 import type { DailyVariable, HourlyVariable, ISODateString } from '../types/openmeteo/paramTypes';
@@ -130,9 +138,12 @@ const timeFormatter = new Intl.DateTimeFormat(undefined, {
 });
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
-  weekday: 'short',
   month: 'short',
   day: 'numeric',
+});
+
+const weekdayFormatter = new Intl.DateTimeFormat(undefined, {
+  weekday: 'long',
 });
 
 function TablePaginationActions(props: TablePaginationActionsProps) {
@@ -253,17 +264,14 @@ export default function WeatherTables() {
     };
   }, [location]);
 
-  const emptyHourlyRows =
-    page > 0 ? Math.max(0, (page + 1) * rowsPerPage - hourlyRows.length) : 0;
-
   return (
     <Box
       sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
+        display: 'flex',
+        flexDirection: 'column',
         gap: 4,
         width: '100%',
-        alignItems: 'start',
+        minWidth: 0,
       }}
     >
       {(currentWeatherState.status === 'loading' ||
@@ -275,16 +283,45 @@ export default function WeatherTables() {
           {currentWeatherState.error || 'Loading weather data...'}
         </Box>
       )}
-      <Box>
-        <h3 style={{ textAlign: 'center', marginTop: 0 }}>Today's Data</h3>
-        <TableContainer component={Paper}>
-          <Table>
+      <Box component="section" aria-labelledby="todays-weather-heading">
+        <Typography
+          id="todays-weather-heading"
+          component="h2"
+          variant="h5"
+          sx={{ mb: 2 }}
+        >
+          Hourly Data
+        </Typography>
+        <TableContainer
+          component={Paper}
+          elevation={0}
+          sx={{
+            width: '100%',
+            overflowX: 'auto',
+            border: '1px solid var(--border)',
+            backgroundColor: 'var(--social-bg)',
+            color: 'var(--text)',
+            '& .MuiTableCell-root': {
+              color: 'var(--text)',
+              borderColor: 'var(--border)',
+            },
+            '& .MuiTableHead-root .MuiTableCell-root': {
+              color: 'var(--text-h)',
+              backgroundColor: 'var(--code-bg)',
+              fontWeight: 700,
+            },
+            '& .MuiTablePagination-root, & .MuiTablePagination-selectIcon, & .MuiIconButton-root': {
+              color: 'var(--text)',
+            },
+          }}
+        >
+          <Table size="small" sx={{ minWidth: 700 }}>
             <TableHead>
               <TableRow>
-                <TableCell align="right"></TableCell>
+                <TableCell>Time</TableCell>
                 <TableCell align="right">Temperature&nbsp;(°F)</TableCell>
-                <TableCell align="right">Precipitation</TableCell>
-                <TableCell align="right">Humidity</TableCell>
+                <TableCell align="right">Precipitation&nbsp;(%)</TableCell>
+                <TableCell align="right">Humidity&nbsp;(%)</TableCell>
                 <TableCell align="right">Wind&nbsp;(mph)</TableCell>
               </TableRow>
             </TableHead>
@@ -299,21 +336,16 @@ export default function WeatherTables() {
                   </TableCell>
                   <TableCell align="right">{row.t2mv}</TableCell>
                   <TableCell align="right">{`${row.ppmv}%`}</TableCell>
-                  <TableCell align="right">{`${row.rh2mv}%`}</TableCell>
+                  <TableCell align="right">{`${Number(row.rh2mv).toFixed(0)}%`}</TableCell>
                   <TableCell align="right">{row.ws10mv}</TableCell>
                 </TableRow>
               ))}
-              {emptyHourlyRows > 0 && (
-                <TableRow style={{ height: 53 * emptyHourlyRows }}>
-                  <TableCell colSpan={6} />
-                </TableRow>
-              )}
             </TableBody>
             <TableFooter>
               <TableRow>
                 <TablePagination
                   rowsPerPageOptions={[6, 12, { label: 'All', value: -1 }]}
-                  colSpan={3}
+                  colSpan={5}
                   count={hourlyRows.length}
                   rowsPerPage={rowsPerPage}
                   page={page}
@@ -335,34 +367,66 @@ export default function WeatherTables() {
         </TableContainer>
       </Box>
 
-      <Box>
-        <h3 style={{ textAlign: 'center', marginTop: 0 }}>7-Day Data</h3>
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell align="right"></TableCell>
-                <TableCell align="right">Temperature&nbsp;(°F)</TableCell>
-                <TableCell align="right">Precipitation</TableCell>
-                <TableCell align="right">Humidity</TableCell>
-                <TableCell align="right">Wind&nbsp;(mph)</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {dailyRows.map((row) => (
-                <TableRow key={row.t.toDateString()}>
-                  <TableCell component="th" scope="row">
-                    {dateFormatter.format(row.t)}
-                  </TableCell>
-                  <TableCell align="right">{row.t2mv}</TableCell>
-                  <TableCell align="right">{`${row.ppmv}%`}</TableCell>
-                  <TableCell align="right">{`${row.rh2mv}%`}</TableCell>
-                  <TableCell align="right">{row.ws10mv}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+      <Box component="section" aria-labelledby="seven-day-weather-heading">
+        <Typography
+          id="seven-day-weather-heading"
+          component="h2"
+          variant="h5"
+          sx={{ mb: 2 }}
+        >
+          7-Day Forecast
+        </Typography>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))',
+            gap: 2,
+          }}
+        >
+          {dailyRows.map((row) => (
+            <Card
+              key={row.t.toDateString()}
+              variant="outlined"
+              sx={{
+                height: '100%',
+                color: 'var(--text)',
+                backgroundColor: 'var(--social-bg)',
+                borderColor: 'var(--border)',
+                borderTop: '3px solid var(--accent)',
+              }}
+            >
+              <CardContent sx={{ '&:last-child': { pb: 2 } }}>
+                <Typography
+                  variant="subtitle1"
+                  sx={{ color: 'var(--text-h)', fontWeight: 700 }}
+                >
+                  {weekdayFormatter.format(row.t)}
+                </Typography>
+                <Typography variant="body2" sx={{ color: 'var(--text)' }}>
+                  {dateFormatter.format(row.t)}
+                </Typography>
+                <Typography
+                  component="p"
+                  variant="h4"
+                  sx={{ my: 1.5, color: 'var(--text-h)' }}
+                >
+                  {row.t2mv === undefined ? '—' : Number(row.t2mv).toFixed(1)}°F
+                </Typography>
+                <Box sx={{ display: 'grid', gap: 0.75 }}>
+                  <Typography variant="body2" sx={{ color: 'var(--text)' }}>
+                    Precipitation <strong>{row.ppmv ?? '—'}%</strong>
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: 'var(--text)' }}>
+                    Humidity <strong>{Number(row.rh2mv).toFixed(0) ?? '—'}%</strong>
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: 'var(--text)' }}>
+                    Wind <strong>{row.ws10mv ?? '—'} mph</strong>
+                  </Typography>
+                </Box>
+              </CardContent>
+            </Card>
+          ))}
+        </Box>
       </Box>
     </Box>
   );
