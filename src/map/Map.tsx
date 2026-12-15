@@ -32,6 +32,8 @@ export default function Map() {
 
   const [layerReady, setLayerReady] = useState(false);
 
+  const [pending, setPending] = useState<Record<string, number>>({});
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -80,12 +82,33 @@ export default function Map() {
       const { url: precipitationUrl } = getWeatherLayer("precipitation");
       const { url: windUrl } = getWeatherLayer("wind_u_component_10m");
 
-      adapter.addProtocol("om", (request, controller, settings) => {
+      adapter.addProtocol("om", async (request, controller, settings) => {
         const { type } = request;
+
         if (type !== "json" && type !== "image" && type !== "arrayBuffer") {
           throw new Error("Unexpected weather request: " + type);
         }
-        return protocol({ ...request, type }, controller, settings);
+
+        const variable = new URL(request.url).searchParams.get("variable");
+
+        if (!variable) {
+          return protocol({ ...request, type }, controller, settings);
+        }
+
+        const updateCount = (delta: number) => {
+          setPending((prev) => ({
+            ...prev,
+            [variable]: (prev[variable] ?? 0) + delta,
+          }));
+        };
+
+        updateCount(1);
+
+        try {
+          return await protocol({ ...request, type }, controller, settings);
+        } finally {
+          updateCount(-1);
+        }
       });
 
       function addRadarLayer(name: string, url: string) {
@@ -225,6 +248,7 @@ export default function Map() {
 
       <div style={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
         <RadarSwitch
+          pending={pending}
           temperatureRadarOn={tempRadarOn}
           cloudRadarOn={cloudRadarOn}
           precipitationRadarOn={precipitationRadarOn}

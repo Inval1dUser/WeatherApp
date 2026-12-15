@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./RadarSwitch.css";
 
 //MUI component
 import Switch from "@mui/material/Switch";
@@ -8,11 +9,12 @@ import Slider from "@mui/material/Slider";
 import Button from "@mui/material/Button";
 import Popover from "@mui/material/Popover";
 import Typography from "@mui/material/Typography";
-import "./RadarSwitch.css";
+import CircularProgress from "@mui/material/CircularProgress";
 
 const formatOpacity = (value: number) => `${value}%`;
 
 interface RadarSwitchProps {
+  pending: Record<string, number>;
   temperatureRadarOn: boolean;
   cloudRadarOn: boolean;
   precipitationRadarOn: boolean;
@@ -32,6 +34,7 @@ interface RadarSwitchProps {
 }
 
 export default function RadarSwitch({
+  pending,
   temperatureRadarOn,
   tempOpacity,
   cloudRadarOn,
@@ -76,6 +79,7 @@ export default function RadarSwitch({
         <RadarControl
           label="Temperature"
           layer="temperature"
+          loading={pending["temperature_2m"] > 0}
           enabled={temperatureRadarOn}
           opacity={tempOpacity}
           setEnabled={setTempRadarOn}
@@ -84,6 +88,7 @@ export default function RadarSwitch({
         <RadarControl
           label="Cloud"
           layer="cloud"
+          loading={pending["cloud_cover"] > 0}
           enabled={cloudRadarOn}
           opacity={cloudOpacity}
           setEnabled={setCloudRadarOn}
@@ -92,6 +97,7 @@ export default function RadarSwitch({
         <RadarControl
           label="Precipitation"
           layer="precipitation"
+          loading={pending["precipitation"] > 0}
           enabled={precipitationRadarOn}
           opacity={precipitationOpacity}
           setEnabled={setPrecipitationRadarOn}
@@ -100,6 +106,7 @@ export default function RadarSwitch({
         <RadarControl
           label="Wind (10 m)"
           layer="wind"
+          loading={pending["wind_u_component_10m"] > 0}
           enabled={windRadarOn}
           opacity={windOpacity}
           setEnabled={setWindRadarOn}
@@ -113,6 +120,7 @@ export default function RadarSwitch({
 interface RadarControlProps {
   label: string;
   layer: "temperature" | "cloud" | "precipitation" | "wind";
+  loading: boolean;
   enabled: boolean;
   opacity: number;
   setEnabled: (value: boolean) => void;
@@ -120,6 +128,7 @@ interface RadarControlProps {
 }
 
 function RadarControl({
+  loading,
   label,
   layer,
   enabled,
@@ -139,7 +148,24 @@ function RadarControl({
               onChange={() => setEnabled(!enabled)}
             />
           }
-          label={`${label} ${enabled ? "On" : "Off"}`}
+          label={
+            <span>
+              {label}{" "}
+              {enabled && loading ? (
+                <CircularProgress
+                  size={18}
+                  thickness={4}
+                  color="inherit"
+                  aria-label={`Loading ${label}`}
+                  sx={{ verticalAlign: "middle" }}
+                />
+              ) : enabled ? (
+                "On"
+              ) : (
+                "Off"
+              )}
+            </span>
+          }
         />
       </Box>
 
