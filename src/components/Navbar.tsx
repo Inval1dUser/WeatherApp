@@ -1,24 +1,43 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
-import AuthModal from './AuthModal'
-import './Navbar.css'
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router";
+import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
+import AuthModal from "./AuthModal";
+import { useAuth } from "../AuthContext";
+
+import "./Navbar.css";
 
 // An authenticated navbar must receive the parent's logout handler.
-type NavbarProps =
-  | { isLoggedIn?: false }
-  | { isLoggedIn: true; onLogout: () => void }
 
-const Navbar = (props: NavbarProps) => {
-  const [isAuthOpen, setIsAuthOpen] = useState(false)
-  const isLoggedIn = props.isLoggedIn === true
+const Navbar = () => {
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authError, setAuthError] = useState("");
 
-  const handleAccountAction = () => {
-    if (props.isLoggedIn) {
-      props.onLogout()
-    } else {
-      setIsAuthOpen(true)
+  const { isLoggedIn, setIsLoggedIn, isLoading } = useAuth();
+
+  const navigate = useNavigate();
+
+  const handleAccountAction = async () => {
+    setAuthError("");
+
+    if (!isLoggedIn) {
+      setIsAuthOpen(true);
+      return;
     }
-  }
+
+    try {
+      const res = await fetch("/api/logout", {
+        method: "POST",
+      });
+
+      if (res.ok) {
+        setIsLoggedIn(false);
+      } else {
+        setAuthError("Logout failed.");
+      }
+    } catch {
+      setAuthError("Unable to connect to the server.");
+    }
+  };
 
   return (
     <header className="navbar">
@@ -52,19 +71,32 @@ const Navbar = (props: NavbarProps) => {
             <path d="m13 13 4 4" />
           </svg>
         </div>
-        {/* Authentication is handled by the parent or the separate modal. */}
+        {!isLoading && isLoggedIn && (
+          <NavLink className="navbar__button navbar__map" to="/map">
+            <MapOutlinedIcon />
+            Map
+          </NavLink>
+        )}
         <button
           className="navbar__button"
           type="button"
           onClick={handleAccountAction}
+          disabled={isLoading}
         >
-          {isLoggedIn ? 'Log out' : 'Login'}
+          {isLoading ? "Loading..." : isLoggedIn ? "Log out" : "Login"}
         </button>
       </nav>
 
-      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onLoginSuccess={() => {
+          setIsLoggedIn(true);
+          navigate("/", { replace: true });
+        }}
+      />
     </header>
-  )
-}
+  );
+};
 
-export default Navbar
+export default Navbar;
