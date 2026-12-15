@@ -7,6 +7,8 @@ import TextField from "@mui/material/TextField";
 import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
 
 type RegisterProps = {
   onSuccess: () => void;
@@ -65,6 +67,7 @@ return (
     <form onSubmit={handleSubmit} onChange={() => setMessage("")}>
       <Stack spacing={1}>
         <TextField
+          required
           label="Username"
           value={username}
           onChange={(event) => setUsername(event.target.value)}
@@ -79,7 +82,7 @@ return (
             setPasswordTyped(true);
           }}
           error={
-            passwordError.length > 0
+            Boolean(passwordError)
             && passwordError !== "Passwords do not match."
           }
           helperText={
@@ -102,10 +105,20 @@ return (
           }
         />
 
-        {message && <p role="status">{message}</p>}
+        <Snackbar
+          open={Boolean(message)}
+          autoHideDuration={4000}
+          onClose={() => setMessage("")}
+        >
+          <Alert severity="error" onClose={() => setMessage("")}>
+            {message}
+          </Alert>
+        </Snackbar>
+        
         <Box sx={{ display: "flex", justifyContent: "center" }}>
           <Button
             variant="contained"
+            type="submit"
             disabled={isLoading}
             aria-busy={isLoading}
             aria-label={isLoading ? "Creating Account" : "Create Account"}

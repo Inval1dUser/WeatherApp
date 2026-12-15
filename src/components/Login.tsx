@@ -10,6 +10,8 @@ import TextField from "@mui/material/TextField";
 import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
 
 type LoginProps = {
   onSuccess: () => void;
@@ -68,6 +70,7 @@ export default function Login({ onSuccess }: LoginProps) {
     <form onSubmit={handleSubmit} onChange={() => setMessage("")}>
       <Stack spacing={1}>
         <TextField
+          required
           label="Username"
           value={username}
           onChange={(event) => setUsername(event.target.value)}
@@ -81,7 +84,7 @@ export default function Login({ onSuccess }: LoginProps) {
             setPassword(event.target.value);
             setPasswordTyped(true);
           }}
-          error={passwordError.length > 0}
+          error={Boolean(passwordError)}
           helperText={passwordError}
         />
         <FormGroup>
@@ -96,22 +99,32 @@ export default function Login({ onSuccess }: LoginProps) {
           />
         </FormGroup>
 
-        {message && <p role="status">{message}</p>}
-      </Stack>
-      <Box sx={{ display: "flex", justifyContent: "center" }}>
-        <Button
-          variant="contained"
-          disabled={isLoading}
-          aria-busy={isLoading}
-          aria-label={isLoading ? "Logging in" : "Login"}
+        <Snackbar
+          open={Boolean(message)}
+          autoHideDuration={4000}
+          onClose={() => setMessage("")}
         >
-          {isLoading ? (
-            <CircularProgress size={18} thickness={4} color="inherit" />
-          ) : (
-            "Login"
-          )}
-        </Button>
-      </Box>
+          <Alert severity="error" onClose={() => setMessage("")}>
+            {message}
+          </Alert>
+        </Snackbar>
+
+        <Box sx={{ display: "flex", justifyContent: "center" }}>
+          <Button
+            variant="contained"
+            type="submit"
+            disabled={isLoading}
+            aria-busy={isLoading}
+            aria-label={isLoading ? "Logging in" : "Login"}
+          >
+            {isLoading ? (
+              <CircularProgress size={18} thickness={4} color="inherit" />
+            ) : (
+              "Login"
+            )}
+          </Button>
+        </Box>
+      </Stack>
     </form>
   );
 }
