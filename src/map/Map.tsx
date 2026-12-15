@@ -7,7 +7,7 @@ import { getWeatherLayer } from "../api/client";
 
 import WeatherPopUp from "../components/WeatherPopUp";
 import RadarSwitch from "../components/RadarSwitch";
-import { useLocation } from "../context/LocationContext";
+import { useLocation } from "../providers/LocationContext";
 
 export default function Map() {
   const { location, setLocation } = useLocation();

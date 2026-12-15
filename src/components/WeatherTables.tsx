@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Card,
   CardContent,
@@ -18,7 +19,7 @@ import { getWeather } from '../api/client';
 import { createOpenMeteoParamsBuilder } from '../api/openmeteo/OpenMeteoParamsBuilder';
 import type { DailyVariable, HourlyVariable, ISODateString } from '../types/openmeteo/paramTypes';
 import { useEffect, useState } from 'react';
-import { useLocation } from '../context/LocationContext';
+import { useLocation } from '../providers/LocationContext';
 import FirstPageIcon from '@mui/icons-material/FirstPage';
 import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft';
 import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
@@ -274,48 +275,40 @@ export default function WeatherTables() {
         minWidth: 0,
       }}
     >
-      {(currentWeatherState.status === 'loading' ||
-        currentWeatherState.status === 'error') && (
-        <Box
-          role={currentWeatherState.status === 'error' ? 'alert' : 'status'}
-          sx={{ gridColumn: '1 / -1', textAlign: 'center' }}
-        >
-          {currentWeatherState.error || 'Loading weather data...'}
-        </Box>
+      {currentWeatherState.status === 'loading' && (
+        <Typography role="status" color="text.secondary" sx={{ textAlign: 'center' }}>
+          Loading weather data...
+        </Typography>
+      )}
+      {currentWeatherState.status === 'error' && (
+        <Alert severity="error" role="alert">
+          {currentWeatherState.error}
+        </Alert>
       )}
       <Box component="section" aria-labelledby="todays-weather-heading">
         <Typography
           id="todays-weather-heading"
           component="h2"
           variant="h5"
+          align="center"
           sx={{ mb: 2 }}
         >
           Hourly Data
         </Typography>
         <TableContainer
+          variant="outlined"
           component={Paper}
           elevation={0}
           sx={{
             width: '100%',
             overflowX: 'auto',
-            border: '1px solid var(--border)',
-            backgroundColor: 'var(--social-bg)',
-            color: 'var(--text)',
-            '& .MuiTableCell-root': {
-              color: 'var(--text)',
-              borderColor: 'var(--border)',
-            },
             '& .MuiTableHead-root .MuiTableCell-root': {
-              color: 'var(--text-h)',
-              backgroundColor: 'var(--code-bg)',
+              bgcolor: 'action.hover',
               fontWeight: 700,
-            },
-            '& .MuiTablePagination-root, & .MuiTablePagination-selectIcon, & .MuiIconButton-root': {
-              color: 'var(--text)',
             },
           }}
         >
-          <Table size="small" sx={{ minWidth: 700 }}>
+          <Table size="small" sx={{ minWidth: 700}}>
             <TableHead>
               <TableRow>
                 <TableCell>Time</TableCell>
@@ -372,6 +365,7 @@ export default function WeatherTables() {
           id="seven-day-weather-heading"
           component="h2"
           variant="h5"
+          align="center"
           sx={{ mb: 2 }}
         >
           7-Day Forecast
@@ -389,38 +383,38 @@ export default function WeatherTables() {
               variant="outlined"
               sx={{
                 height: '100%',
-                color: 'var(--text)',
-                backgroundColor: 'var(--social-bg)',
-                borderColor: 'var(--border)',
-                borderTop: '3px solid var(--accent)',
+                borderTop: 3,
+                borderTopColor: 'primary.main',
               }}
             >
               <CardContent sx={{ '&:last-child': { pb: 2 } }}>
-                <Typography
-                  variant="subtitle1"
-                  sx={{ color: 'var(--text-h)', fontWeight: 700 }}
-                >
+                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                   {weekdayFormatter.format(row.t)}
                 </Typography>
-                <Typography variant="body2" sx={{ color: 'var(--text)' }}>
+                <Typography variant="body2" color="text.secondary">
                   {dateFormatter.format(row.t)}
                 </Typography>
-                <Typography
-                  component="p"
-                  variant="h4"
-                  sx={{ my: 1.5, color: 'var(--text-h)' }}
-                >
+                <Typography component="p" variant="h4" sx={{ my: 1.5 }}>
                   {row.t2mv === undefined ? '—' : Number(row.t2mv).toFixed(1)}°F
                 </Typography>
                 <Box sx={{ display: 'grid', gap: 0.75 }}>
-                  <Typography variant="body2" sx={{ color: 'var(--text)' }}>
-                    Precipitation <strong>{row.ppmv ?? '—'}%</strong>
+                  <Typography variant="body2" color="text.secondary">
+                    Precipitation{' '}
+                    <Box component="strong" sx={{ color: 'text.primary' }}>
+                      {row.ppmv ?? '—'}%
+                    </Box>
                   </Typography>
-                  <Typography variant="body2" sx={{ color: 'var(--text)' }}>
-                    Humidity <strong>{Number(row.rh2mv).toFixed(0) ?? '—'}%</strong>
+                  <Typography variant="body2" color="text.secondary">
+                    Humidity{' '}
+                    <Box component="strong" sx={{ color: 'text.primary' }}>
+                      {row.rh2mv === undefined ? '—' : Number(row.rh2mv).toFixed(0)}%
+                    </Box>
                   </Typography>
-                  <Typography variant="body2" sx={{ color: 'var(--text)' }}>
-                    Wind <strong>{row.ws10mv ?? '—'} mph</strong>
+                  <Typography variant="body2" color="text.secondary">
+                    Wind{' '}
+                    <Box component="strong" sx={{ color: 'text.primary' }}>
+                      {row.ws10mv ?? '—'} mph
+                    </Box>
                   </Typography>
                 </Box>
               </CardContent>

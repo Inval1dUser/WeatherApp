@@ -7,7 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute.tsx";
 
 import App from "./App.tsx";
 import Navbar from "./components/Navbar";
-import { LocationProvider } from "./context/LocationContext";
+import { LocationProvider } from "./providers/LocationContext.tsx";
 import Map from "./map/Map.tsx";
 import NotFound from "./notFound/NotFound.tsx";
 import { CssBaseline, ThemeProvider } from "@mui/material";

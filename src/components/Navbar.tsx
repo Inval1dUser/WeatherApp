@@ -6,7 +6,7 @@ import {
   type LocationSearchResult,
 } from "../api/openmeteo/Geocoding";
 import AuthModal from "./AuthModal";
-import { useLocation } from "../context/LocationContext";
+import { useLocation } from "../providers/LocationContext";
 import { useAuth } from "../AuthContext";
 
 import { styled } from '@mui/material/styles';
