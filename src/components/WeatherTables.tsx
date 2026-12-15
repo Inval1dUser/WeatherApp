@@ -1,26 +1,32 @@
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Paper from '@mui/material/Paper';
-import { Box, IconButton, TableFooter, TablePagination } from '@mui/material';
-import { getWeather } from '../api/client';
-import { createOpenMeteoParamsBuilder } from '../api/openmeteo/OpenMeteoParamsBuilder';
-import type { DailyVariable, HourlyVariable, ISODateString } from '../types/openmeteo/paramTypes';
-import { useEffect, useState } from 'react';
-import { useLocation } from '../context/LocationContext';
-import FirstPageIcon from '@mui/icons-material/FirstPage';
-import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft';
-import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
-import LastPageIcon from '@mui/icons-material/LastPage';
-import type WeatherData from '../api/openmeteo/WeatherData';
-
-interface Location {
-  lat: number,
-  lon: number
-}
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Paper from "@mui/material/Paper";
+import { Box, IconButton, TableFooter, TablePagination } from "@mui/material";
+import { getWeather } from "../api/client";
+import { createOpenMeteoParamsBuilder } from "../api/openmeteo/OpenMeteoParamsBuilder";
+import type {
+  DailyVariable,
+  HourlyVariable,
+  ISODateString,
+} from "../types/openmeteo/paramTypes";
+import { useEffect, useState } from "react";
+import { useLocation, type Location } from "../context/LocationContext";
+import {
+  temperatureLabels,
+  useOptions,
+  windSpeedLabels,
+  type Options,
+} from "../context/OptionContext";
+import FirstPageIcon from "@mui/icons-material/FirstPage";
+import KeyboardArrowLeft from "@mui/icons-material/KeyboardArrowLeft";
+import KeyboardArrowRight from "@mui/icons-material/KeyboardArrowRight";
+import LastPageIcon from "@mui/icons-material/LastPage";
+import type WeatherData from "../api/openmeteo/WeatherData";
+import { getLocalISODate } from "../logic/dateUtils";
 
 interface Row {
   t: Date;
@@ -32,7 +38,8 @@ interface Row {
 
 interface WeatherTableState {
   location: Location;
-  status: 'loading' | 'loaded' | 'error';
+  options: Options;
+  status: "loading" | "loaded" | "error";
   dailyRows: Row[];
   hourlyRows: Row[];
   error?: string;
@@ -52,14 +59,14 @@ const daily: DailyVariable[] = [
   "temperature_2m_mean",
   "precipitation_probability_max",
   "relative_humidity_2m_mean",
-  "wind_speed_10m_max"
+  "wind_speed_10m_max",
 ];
 
 const hourly: HourlyVariable[] = [
   "temperature_2m",
   "precipitation_probability",
   "relative_humidity_2m",
-  "wind_speed_10m"
+  "wind_speed_10m",
 ];
 
 async function getWeatherData(loc: Location) {
