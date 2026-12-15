@@ -16,9 +16,7 @@ function App() {
       </section>
 
       <section id='data-display'>
-        <div className='spacer'></div>
         <WeatherTables/>
-        <div className='spacer'></div>
       </section>
       <div className="ticks"></div>
       <section id="spacer"></section>

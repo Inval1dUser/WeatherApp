@@ -30,15 +30,10 @@ body {
   overflow: hidden;
 }
 
-.spacer {
-  flex: 1
-}
-
 #data-display {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  min-height: 300px;
-  gap: 2vw;
-  place-content: center;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0 clamp(12px, 2vw, 32px) 24px;
 }
