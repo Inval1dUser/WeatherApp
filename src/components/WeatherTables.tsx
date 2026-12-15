@@ -387,7 +387,7 @@ export default function WeatherTables() {
                 borderTopColor: 'primary.main',
               }}
             >
-              <CardContent sx={{ '&:last-child': { pb: 2 } }}>
+              <CardContent sx={{ 'textAlign': 'center', '&:last-child': { pb: 2 } }}>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                   {weekdayFormatter.format(row.t)}
                 </Typography>
