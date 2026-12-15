@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { addMapboxProtocolSupport } from "@openmeteo/weather-map-layer";
@@ -7,11 +7,12 @@ import { getWeatherLayer } from "../api/client";
 
 import WeatherPopUp from "../components/WeatherPopUp";
 import RadarSwitch from "../components/RadarSwitch";
-import { LocationContext } from "../main";
+import { useLocation } from "../context/LocationContext";
 
 export default function Map() {
-  const { setLocation } = useContext(LocationContext);
+  const { location, setLocation } = useLocation();
 
+  const initialLocation = useRef(location);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const toggleWindRef = useRef<((enabled: boolean) => void) | null>(null);
@@ -39,7 +40,7 @@ export default function Map() {
     const map = new mapboxgl.Map({
       accessToken: import.meta.env.VITE_MAPBOX_ACCESS_TOKEN,
       container,
-      center: [-74, 40.77], // New York
+      center: [initialLocation.current.lon, initialLocation.current.lat],
       zoom: 9,
     });
 
@@ -151,7 +152,14 @@ export default function Map() {
       mapRef.current = null;
       setLayerReady(false);
     };
-  }, []);
+  }, [setLocation]);
+
+  useEffect(() => {
+    mapRef.current?.easeTo({
+      center: [location.lon, location.lat],
+      duration: 600,
+    });
+  }, [location.lat, location.lon]);
 
   useEffect(() => {
     const map = mapRef.current;

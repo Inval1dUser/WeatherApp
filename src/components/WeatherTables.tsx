@@ -9,8 +9,8 @@ import { Box, IconButton, TableFooter, TablePagination } from '@mui/material';
 import { getWeather } from '../api/client';
 import { createOpenMeteoParamsBuilder } from '../api/openmeteo/OpenMeteoParamsBuilder';
 import type { DailyVariable, HourlyVariable, ISODateString } from '../types/openmeteo/paramTypes';
-import { useContext, useEffect, useState } from 'react';
-import { LocationContext } from '../main';
+import { useEffect, useState } from 'react';
+import { useLocation } from '../context/LocationContext';
 import FirstPageIcon from '@mui/icons-material/FirstPage';
 import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft';
 import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
@@ -28,6 +28,14 @@ interface Row {
   ppmv: string | undefined;
   rh2mv: string | undefined;
   ws10mv: string | undefined;
+}
+
+interface WeatherTableState {
+  location: Location;
+  status: 'loading' | 'loaded' | 'error';
+  dailyRows: Row[];
+  hourlyRows: Row[];
+  error?: string;
 }
 
 interface TablePaginationActionsProps {
@@ -97,14 +105,13 @@ function hourlyDataToRows(weatherData: WeatherData) {
 
   if (!(time && t2 && pp && rh2 && ws10)) return [];
 
-  const rows = time.filter((date) =>
-      getLocalISODate(date) === today
-    ).map((t, i) => {
-      const t2mv = t2.at(i)?.toFixed(2);
-      const ppmv = pp.at(i)?.toString();
-      const rh2mv = rh2.at(i)?.toFixed(2);
-      const ws10mv = ws10.at(i)?.toFixed(2);
-      return { t, t2mv, ppmv, rh2mv, ws10mv };
+  const rows = time.flatMap((t, i) => {
+    if (getLocalISODate(t) !== today) return [];
+    const t2mv = t2.at(i)?.toFixed(2);
+    const ppmv = pp.at(i)?.toString();
+    const rh2mv = rh2.at(i)?.toFixed(2);
+    const ws10mv = ws10.at(i)?.toFixed(2);
+    return [{ t, t2mv, ppmv, rh2mv, ws10mv }];
   });
 
   return rows;
@@ -184,38 +191,70 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
 }
 
 export default function WeatherTables() {
-  const { location } = useContext(LocationContext);
+  const { location } = useLocation();
 
-  const [page, setPage] = useState(0);
+  const [pageState, setPageState] = useState({ location, page: 0 });
+  const page = pageState.location === location ? pageState.page : 0;
   const [rowsPerPage, setRowsPerPage] = useState(6);
 
-  const [dailyRows, setDailyRows] = useState<Row[]>([]);
-  const [hourlyRows, setHourlyRows] = useState<Row[]>([]);
+  const [weatherState, setWeatherState] = useState<WeatherTableState>({
+    location,
+    status: 'loading',
+    dailyRows: [],
+    hourlyRows: [],
+  });
+  const currentWeatherState =
+    weatherState.location === location
+      ? weatherState
+      : { location, status: 'loading' as const, dailyRows: [], hourlyRows: [] };
+  const { dailyRows, hourlyRows } = currentWeatherState;
 
   const handleChangePage = (
-    event: React.MouseEvent<HTMLButtonElement> | null,
+    _event: React.MouseEvent<HTMLButtonElement> | null,
     newPage: number,
   ) => {
-    setPage(newPage);
+    setPageState({ location, page: newPage });
   };
 
   const handleChangeRowsPerPage = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
+    setPageState({ location, page: 0 });
   };
 
-  let emptyHourlyRows = 0;
-
   useEffect(() => {
-    getWeatherData(location).then((res) => {
-      setDailyRows(dailyDataToRows(res));
-      setHourlyRows(hourlyDataToRows(res));
-    });
+    let isCurrentRequest = true;
 
-    emptyHourlyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - hourlyRows.length) : 0;
+    getWeatherData(location)
+      .then((res) => {
+        if (!isCurrentRequest) return;
+        setWeatherState({
+          location,
+          status: 'loaded',
+          dailyRows: dailyDataToRows(res),
+          hourlyRows: hourlyDataToRows(res),
+        });
+      })
+      .catch((error: unknown) => {
+        if (!isCurrentRequest) return;
+        console.error('Could not fetch weather data', error);
+        setWeatherState({
+          location,
+          status: 'error',
+          dailyRows: [],
+          hourlyRows: [],
+          error: 'Could not load weather for this location.',
+        });
+      });
+
+    return () => {
+      isCurrentRequest = false;
+    };
   }, [location]);
+
+  const emptyHourlyRows =
+    page > 0 ? Math.max(0, (page + 1) * rowsPerPage - hourlyRows.length) : 0;
 
   return (
     <Box
@@ -227,6 +266,15 @@ export default function WeatherTables() {
         alignItems: 'start',
       }}
     >
+      {(currentWeatherState.status === 'loading' ||
+        currentWeatherState.status === 'error') && (
+        <Box
+          role={currentWeatherState.status === 'error' ? 'alert' : 'status'}
+          sx={{ gridColumn: '1 / -1', textAlign: 'center' }}
+        >
+          {currentWeatherState.error || 'Loading weather data...'}
+        </Box>
+      )}
       <Box>
         <h3 style={{ textAlign: 'center', marginTop: 0 }}>Today's Data</h3>
         <TableContainer component={Paper}>
