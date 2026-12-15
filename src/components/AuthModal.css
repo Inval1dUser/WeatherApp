@@ -105,3 +105,12 @@
   color: var(--text);
   cursor: not-allowed;
 }
+
+.auth-modal__submit[aria-busy="true"] {
+  display: grid;
+  place-items: center;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  cursor: progress;
+}

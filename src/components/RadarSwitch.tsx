@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import "./RadarSwitch.css";
 
 //MUI component
 import Switch from "@mui/material/Switch";
@@ -8,11 +9,12 @@ import Slider from "@mui/material/Slider";
 import Button from "@mui/material/Button";
 import Popover from "@mui/material/Popover";
 import Typography from "@mui/material/Typography";
-import "./RadarSwitch.css";
+import CircularProgress from "@mui/material/CircularProgress";
 
 const formatOpacity = (value: number) => `${value}%`;
 
 interface RadarSwitchProps {
+  pending: Record<string, number>;
   temperatureRadarOn: boolean;
   cloudRadarOn: boolean;
   precipitationRadarOn: boolean;
@@ -32,6 +34,7 @@ interface RadarSwitchProps {
 }
 
 export default function RadarSwitch({
+  pending,
   temperatureRadarOn,
   tempOpacity,
   cloudRadarOn,
@@ -49,24 +52,27 @@ export default function RadarSwitch({
   setPrecipitationOpacity,
   setWindOpacity,
 }: RadarSwitchProps) {
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const panelSlot = useRef<HTMLDivElement>(null);
+
   return (
-    <div>
+    <>
       <Button
         variant="contained"
-        onClick={(event) => setAnchorEl(event.currentTarget)}
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
       >
         Radar
       </Button>
 
+      {/* Keep the popover in the space left below the button on either map. */}
+      <div className="radar-panel-slot" ref={panelSlot} />
       <Popover
-        open={Boolean(anchorEl)}
-        anchorEl={anchorEl}
-        onClose={() => setAnchorEl(null)}
-        anchorOrigin={{
-          vertical: "bottom",
-          horizontal: "right",
-        }}
+        open={open}
+        container={() => panelSlot.current}
+        anchorReference="none"
+        disableScrollLock
+        onClose={() => setOpen(false)}
         transformOrigin={{
           vertical: "top",
           horizontal: "right",
@@ -76,6 +82,7 @@ export default function RadarSwitch({
         <RadarControl
           label="Temperature"
           layer="temperature"
+          loading={pending["temperature_2m"] > 0}
           enabled={temperatureRadarOn}
           opacity={tempOpacity}
           setEnabled={setTempRadarOn}
@@ -84,6 +91,7 @@ export default function RadarSwitch({
         <RadarControl
           label="Cloud"
           layer="cloud"
+          loading={pending["cloud_cover"] > 0}
           enabled={cloudRadarOn}
           opacity={cloudOpacity}
           setEnabled={setCloudRadarOn}
@@ -92,6 +100,7 @@ export default function RadarSwitch({
         <RadarControl
           label="Precipitation"
           layer="precipitation"
+          loading={pending["precipitation"] > 0}
           enabled={precipitationRadarOn}
           opacity={precipitationOpacity}
           setEnabled={setPrecipitationRadarOn}
@@ -100,19 +109,21 @@ export default function RadarSwitch({
         <RadarControl
           label="Wind (10 m)"
           layer="wind"
+          loading={pending["wind_u_component_10m"] > 0}
           enabled={windRadarOn}
           opacity={windOpacity}
           setEnabled={setWindRadarOn}
           setOpacity={setWindOpacity}
         />
       </Popover>
-    </div>
+    </>
   );
 }
 
 interface RadarControlProps {
   label: string;
   layer: "temperature" | "cloud" | "precipitation" | "wind";
+  loading: boolean;
   enabled: boolean;
   opacity: number;
   setEnabled: (value: boolean) => void;
@@ -120,6 +131,7 @@ interface RadarControlProps {
 }
 
 function RadarControl({
+  loading,
   label,
   layer,
   enabled,
@@ -139,12 +151,32 @@ function RadarControl({
               onChange={() => setEnabled(!enabled)}
             />
           }
-          label={`${label} ${enabled ? "On" : "Off"}`}
+          label={
+            <span>
+              {label}{" "}
+              {enabled && loading ? (
+                <CircularProgress
+                  size={18}
+                  thickness={4}
+                  color="inherit"
+                  aria-label={`Loading ${label}`}
+                  sx={{ verticalAlign: "middle" }}
+                />
+              ) : enabled ? (
+                "On"
+              ) : (
+                "Off"
+              )}
+            </span>
+          }
         />
       </Box>
 
       <Box className="radar-control__opacity">
-        <Typography>Opacity</Typography>
+        <Typography>
+          Opacity
+          <span className="radar-control__value">{formatOpacity(opacity)}</span>
+        </Typography>
         <Slider
           size="small"
           marks={[

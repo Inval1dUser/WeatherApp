@@ -18,15 +18,51 @@
   --radar-highlight: #56d9b9;
 }
 
+.radar-overlay {
+  position: absolute;
+  inset: clamp(8px, 1.6vmin, 16px);
+  /* Leave the map attribution visible. */
+  bottom: 34px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.radar-overlay > button {
+  pointer-events: auto;
+}
+
+.radar-panel-slot {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  container-type: size;
+}
+
+.radar-panel-slot .MuiPopover-root {
+  position: absolute;
+  pointer-events: auto;
+}
+
 .radar-panel.MuiPopover-paper {
-  width: clamp(200px, 180px + 6vw, 261px);
-  border-radius: clamp(14px, 12px + 0.45vw, 18px);
-  font-size: clamp(13px, 12.5px + 0.12vw, 14px);
-  margin-top: 8px;
+  top: 0;
+  right: 0;
+  width: clamp(210px, 190px + 7cqw, 261px);
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: clamp(12px, 10px + 0.6cqw, 18px);
+  font-size: clamp(13px, 12.5px + 0.15cqw, 14px);
   box-shadow: 0 6px 24px rgba(20, 42, 56, 0.18);
 }
 
 .radar-control__header {
+  display: flex;
   padding: 3% 6%;
   color: color-mix(in srgb, var(--radar-accent) 65%, black);
   background: linear-gradient(
@@ -91,7 +127,8 @@
   font-size: 12px;
 }
 
-.radar-control .MuiSlider-valueLabel {
+.radar-control .MuiSlider-valueLabel,
+.radar-control__value {
   background-color: var(--radar-accent);
   color: #fff;
   border-radius: 7px;
@@ -99,4 +136,61 @@
   padding: 2px 6px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.radar-control__value {
+  display: none;
+}
+
+/* Move the live value beside the track when there is less room below Radar. */
+@container (height < 610px) {
+  .radar-control__header {
+    padding: clamp(2px, 1cqh, 6px) 12px;
+    border-bottom-width: 2px;
+  }
+
+  .radar-control__opacity {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 26px;
+    min-height: clamp(44px, 14cqh, 60px);
+    padding: 0 25px 0 12px;
+  }
+
+  .radar-control__opacity .MuiTypography-root {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .radar-control__value {
+    display: block;
+  }
+
+  .radar-control .MuiSlider-valueLabel {
+    display: none;
+  }
+
+  .radar-control .MuiSlider-root {
+    padding-block: 12px;
+    margin: 0 0 14px;
+  }
+
+  .radar-control .MuiSlider-markLabel {
+    top: 22px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+}
+
+/* Short landscape maps can fit two controls across. */
+@container (height < 310px) and (width >= 420px) {
+  .radar-panel.MuiPopover-paper {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: clamp(440px, 56cqw, 500px);
+  }
 }
