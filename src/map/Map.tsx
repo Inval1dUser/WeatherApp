@@ -246,7 +246,7 @@ export default function Map() {
     <div style={{ position: "relative", minHeight: 0 }}>
       <div style={{ height: "100%" }} id="map-container" ref={containerRef} />
 
-      <div style={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
+      <div className="radar-overlay">
         <RadarSwitch
           pending={pending}
           temperatureRadarOn={tempRadarOn}

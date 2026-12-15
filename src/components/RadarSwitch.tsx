@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./RadarSwitch.css";
 
 //MUI component
@@ -52,24 +52,27 @@ export default function RadarSwitch({
   setPrecipitationOpacity,
   setWindOpacity,
 }: RadarSwitchProps) {
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const panelSlot = useRef<HTMLDivElement>(null);
+
   return (
-    <div>
+    <>
       <Button
         variant="contained"
-        onClick={(event) => setAnchorEl(event.currentTarget)}
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
       >
         Radar
       </Button>
 
+      {/* Keep the popover in the space left below the button on either map. */}
+      <div className="radar-panel-slot" ref={panelSlot} />
       <Popover
-        open={Boolean(anchorEl)}
-        anchorEl={anchorEl}
-        onClose={() => setAnchorEl(null)}
-        anchorOrigin={{
-          vertical: "bottom",
-          horizontal: "right",
-        }}
+        open={open}
+        container={() => panelSlot.current}
+        anchorReference="none"
+        disableScrollLock
+        onClose={() => setOpen(false)}
         transformOrigin={{
           vertical: "top",
           horizontal: "right",
@@ -113,7 +116,7 @@ export default function RadarSwitch({
           setOpacity={setWindOpacity}
         />
       </Popover>
-    </div>
+    </>
   );
 }
 
@@ -170,7 +173,10 @@ function RadarControl({
       </Box>
 
       <Box className="radar-control__opacity">
-        <Typography>Opacity</Typography>
+        <Typography>
+          Opacity
+          <span className="radar-control__value">{formatOpacity(opacity)}</span>
+        </Typography>
         <Slider
           size="small"
           marks={[
