@@ -56,7 +56,7 @@ export default function OptionsPopup() {
   const popupList = (
     <List
       component="div"
-      sx={{ width: 280, maxWidth: "100%", colorScheme: "light" }}
+      sx={{ width: 280, maxWidth: "100%" }}
     >
       <ListItemButton onClick={toggleRange} aria-expanded={rangeOpen}>
         <ListItemText primary="Range" />
@@ -161,14 +161,14 @@ export default function OptionsPopup() {
     <>
       <Button
         variant="contained"
-        size="small"
         aria-label="Weather options"
+        aria-expanded={Boolean(anchorEl)}
         onClick={openPopup}
         sx={{
           position: "absolute",
-          top: 12,
-          left: 12,
-          zIndex: 1000,
+          top: "clamp(8px, 1.6vmin, 16px)",
+          left: "clamp(8px, 1.6vmin, 16px)",
+          zIndex: 2,
         }}
       >
         <SettingsIcon />
