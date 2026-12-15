@@ -15,6 +15,7 @@ import FirstPageIcon from '@mui/icons-material/FirstPage';
 import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft';
 import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
 import LastPageIcon from '@mui/icons-material/LastPage';
+import type WeatherData from '../api/openmeteo/WeatherData';
 
 interface Location {
   lat: number,
@@ -39,27 +40,37 @@ interface TablePaginationActionsProps {
   ) => void;
 }
 
-async function getDailyDataAsRows(loc: Location): Promise<Row[]> {
-  const daily: DailyVariable[] = [
-    "temperature_2m_mean",
-    "precipitation_probability_max",
-    "relative_humidity_2m_mean",
-    "wind_speed_10m_max"
-  ];
-  
+const daily: DailyVariable[] = [
+  "temperature_2m_mean",
+  "precipitation_probability_max",
+  "relative_humidity_2m_mean",
+  "wind_speed_10m_max"
+];
+
+const hourly: HourlyVariable[] = [
+  "temperature_2m",
+  "precipitation_probability",
+  "relative_humidity_2m",
+  "wind_speed_10m"
+];
+
+async function getWeatherData(loc: Location) {
   const builder = createOpenMeteoParamsBuilder()
     .setDaily(daily)
+    .setHourly(hourly)
     .setUnit("fahrenheit")
     .set("wind_speed_unit", "mph");
-  
-  const data = await getWeather(loc.lat, loc.lon, builder);
 
-  const dd0 = data.daily(daily[0]);
+  return await getWeather(loc.lat, loc.lon, builder);
+}
+
+function dailyDataToRows(weatherData: WeatherData) {
+  const dd0 = weatherData.daily(daily[0]);
   const time = dd0?.time;
   const t2m = dd0?.value;
-  const ppm = data.daily(daily[1])?.value;
-  const rh2m = data.daily(daily[2])?.value;
-  const ws10m = data.daily(daily[3])?.value;
+  const ppm = weatherData.daily(daily[1])?.value;
+  const rh2m = weatherData.daily(daily[2])?.value;
+  const ws10m = weatherData.daily(daily[3])?.value;
 
   if (!(time && t2m && ppm && rh2m && ws10m)) return [];
 
@@ -74,40 +85,26 @@ async function getDailyDataAsRows(loc: Location): Promise<Row[]> {
   return rows;
 }
 
-async function getHourlyDataAsRows(loc: Location): Promise<Row[]> {
+function hourlyDataToRows(weatherData: WeatherData) {
   const today = getLocalISODate();
 
-  const hourly: HourlyVariable[] = [
-    "temperature_2m",
-    "precipitation_probability",
-    "relative_humidity_2m",
-    "wind_speed_10m"
-  ];
-  
-  const builder = createOpenMeteoParamsBuilder()
-    .setHourly(hourly)
-    .setStartDate(today)
-    .setEndDate(today)
-    .setUnit("fahrenheit")
-    .set("wind_speed_unit", "mph");
-  
-  const data = await getWeather(loc.lat, loc.lon, builder);
-
-  const dd0 = data.hourly(hourly[0]);
+  const dd0 = weatherData.hourly(hourly[0]);
   const time = dd0?.time;
   const t2 = dd0?.value;
-  const pp = data.hourly(hourly[1])?.value;
-  const rh2 = data.hourly(hourly[2])?.value;
-  const ws10 = data.hourly(hourly[3])?.value;
+  const pp = weatherData.hourly(hourly[1])?.value;
+  const rh2 = weatherData.hourly(hourly[2])?.value;
+  const ws10 = weatherData.hourly(hourly[3])?.value;
 
   if (!(time && t2 && pp && rh2 && ws10)) return [];
 
-  const rows = time.map((t, i) => {
-    const t2mv = t2.at(i)?.toFixed(2);
-    const ppmv = pp.at(i)?.toString();
-    const rh2mv = rh2.at(i)?.toFixed(2);
-    const ws10mv = ws10.at(i)?.toFixed(2);
-    return { t, t2mv, ppmv, rh2mv, ws10mv };
+  const rows = time.filter((date) =>
+      getLocalISODate(date) === today
+    ).map((t, i) => {
+      const t2mv = t2.at(i)?.toFixed(2);
+      const ppmv = pp.at(i)?.toString();
+      const rh2mv = rh2.at(i)?.toFixed(2);
+      const ws10mv = ws10.at(i)?.toFixed(2);
+      return { t, t2mv, ppmv, rh2mv, ws10mv };
   });
 
   return rows;
@@ -212,8 +209,10 @@ export default function WeatherTables() {
   let emptyHourlyRows = 0;
 
   useEffect(() => {
-    getDailyDataAsRows(location).then((res) => setDailyRows(res));
-    getHourlyDataAsRows(location).then((res) => setHourlyRows(res));
+    getWeatherData(location).then((res) => {
+      setDailyRows(dailyDataToRows(res));
+      setHourlyRows(hourlyDataToRows(res));
+    });
 
     emptyHourlyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - hourlyRows.length) : 0;
   }, [location]);

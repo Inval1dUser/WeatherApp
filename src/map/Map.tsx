@@ -57,13 +57,13 @@ export default function Map() {
     });
 
     map.on("click", ({ lngLat }) => {
-      setLocation({ lat: lngLat.lat, lon: lngLat.lng });
-
       if (popup.isOpen()) {
         popup.remove();
         setWeatherPopup(null);
         return;
       }
+
+      setLocation({ lat: lngLat.lat, lon: lngLat.lng });
 
       const container = document.createElement("div");
       popup.setLngLat(lngLat).setDOMContent(container).addTo(map);
