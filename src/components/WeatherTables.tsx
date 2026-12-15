@@ -5,27 +5,218 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
-import { Box } from '@mui/material';
+import { Box, IconButton, TableFooter, TablePagination } from '@mui/material';
+import { getWeather } from '../api/client';
+import { createOpenMeteoParamsBuilder } from '../api/openmeteo/OpenMeteoParamsBuilder';
+import type { DailyVariable, HourlyVariable, ISODateString } from '../types/openmeteo/paramTypes';
+import { useContext, useEffect, useState } from 'react';
+import { LocationContext } from '../main';
+import FirstPageIcon from '@mui/icons-material/FirstPage';
+import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft';
+import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
+import LastPageIcon from '@mui/icons-material/LastPage';
+import type WeatherData from '../api/openmeteo/WeatherData';
 
-function createData(
-  name: string,
-  calories: number,
-  fat: number,
-  carbs: number,
-  protein: number,
-) {
-  return { name, calories, fat, carbs, protein };
+interface Location {
+  lat: number,
+  lon: number
 }
 
-const rows = [
-  createData('Frozen yoghurt', 159, 6.0, 24, 4.0),
-  createData('Ice cream sandwich', 237, 9.0, 37, 4.3),
-  createData('Eclair', 262, 16.0, 24, 6.0),
-  createData('Cupcake', 305, 3.7, 67, 4.3),
-  createData('Gingerbread', 356, 16.0, 49, 3.9),
+interface Row {
+  t: Date;
+  t2mv: string | undefined;
+  ppmv: string | undefined;
+  rh2mv: string | undefined;
+  ws10mv: string | undefined;
+}
+
+interface TablePaginationActionsProps {
+  count: number;
+  page: number;
+  rowsPerPage: number;
+  onPageChange: (
+    event: React.MouseEvent<HTMLButtonElement>,
+    newPage: number,
+  ) => void;
+}
+
+const daily: DailyVariable[] = [
+  "temperature_2m_mean",
+  "precipitation_probability_max",
+  "relative_humidity_2m_mean",
+  "wind_speed_10m_max"
 ];
 
+const hourly: HourlyVariable[] = [
+  "temperature_2m",
+  "precipitation_probability",
+  "relative_humidity_2m",
+  "wind_speed_10m"
+];
+
+async function getWeatherData(loc: Location) {
+  const builder = createOpenMeteoParamsBuilder()
+    .setDaily(daily)
+    .setHourly(hourly)
+    .setUnit("fahrenheit")
+    .set("wind_speed_unit", "mph");
+
+  return await getWeather(loc.lat, loc.lon, builder);
+}
+
+function dailyDataToRows(weatherData: WeatherData) {
+  const dd0 = weatherData.daily(daily[0]);
+  const time = dd0?.time;
+  const t2m = dd0?.value;
+  const ppm = weatherData.daily(daily[1])?.value;
+  const rh2m = weatherData.daily(daily[2])?.value;
+  const ws10m = weatherData.daily(daily[3])?.value;
+
+  if (!(time && t2m && ppm && rh2m && ws10m)) return [];
+
+  const rows = time.map((t, i) => {
+    const t2mv = t2m.at(i)?.toFixed(2);
+    const ppmv = ppm.at(i)?.toString();
+    const rh2mv = rh2m.at(i)?.toFixed(2);
+    const ws10mv = ws10m.at(i)?.toFixed(2);
+    return { t, t2mv, ppmv, rh2mv, ws10mv };
+  });
+
+  return rows;
+}
+
+function hourlyDataToRows(weatherData: WeatherData) {
+  const today = getLocalISODate();
+
+  const dd0 = weatherData.hourly(hourly[0]);
+  const time = dd0?.time;
+  const t2 = dd0?.value;
+  const pp = weatherData.hourly(hourly[1])?.value;
+  const rh2 = weatherData.hourly(hourly[2])?.value;
+  const ws10 = weatherData.hourly(hourly[3])?.value;
+
+  if (!(time && t2 && pp && rh2 && ws10)) return [];
+
+  const rows = time.filter((date) =>
+      getLocalISODate(date) === today
+    ).map((t, i) => {
+      const t2mv = t2.at(i)?.toFixed(2);
+      const ppmv = pp.at(i)?.toString();
+      const rh2mv = rh2.at(i)?.toFixed(2);
+      const ws10mv = ws10.at(i)?.toFixed(2);
+      return { t, t2mv, ppmv, rh2mv, ws10mv };
+  });
+
+  return rows;
+}
+
+function getLocalISODate(date = new Date()): ISODateString {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}` as ISODateString;
+}
+
+const timeFormatter = new Intl.DateTimeFormat(undefined, {
+  hour: 'numeric',
+  minute: '2-digit',
+});
+
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+});
+
+function TablePaginationActions(props: TablePaginationActionsProps) {
+  const { count, page, rowsPerPage, onPageChange } = props;
+
+  const handleFirstPageButtonClick = (
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    onPageChange(event, 0);
+  };
+
+  const handleBackButtonClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    onPageChange(event, page - 1);
+  };
+
+  const handleNextButtonClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    onPageChange(event, page + 1);
+  };
+
+  const handleLastPageButtonClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    onPageChange(event, Math.max(0, Math.ceil(count / rowsPerPage) - 1));
+  };
+
+  return (
+    <Box sx={{ flexShrink: 0, ml: 2.5 }}>
+      <IconButton
+        onClick={handleFirstPageButtonClick}
+        disabled={page === 0}
+        aria-label="first page"
+      >
+        {<FirstPageIcon />}
+      </IconButton>
+      <IconButton
+        onClick={handleBackButtonClick}
+        disabled={page === 0}
+        aria-label="previous page"
+      >
+        {<KeyboardArrowLeft />}
+      </IconButton>
+      <IconButton
+        onClick={handleNextButtonClick}
+        disabled={page >= Math.ceil(count / rowsPerPage) - 1}
+        aria-label="next page"
+      >
+        {<KeyboardArrowRight /> }
+      </IconButton>
+      <IconButton
+        onClick={handleLastPageButtonClick}
+        disabled={page >= Math.ceil(count / rowsPerPage) - 1}
+        aria-label="last page"
+      >
+        {<LastPageIcon /> }
+      </IconButton>
+    </Box>
+  );
+}
+
 export default function WeatherTables() {
+  const { location } = useContext(LocationContext);
+
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(6);
+
+  const [dailyRows, setDailyRows] = useState<Row[]>([]);
+  const [hourlyRows, setHourlyRows] = useState<Row[]>([]);
+
+  const handleChangePage = (
+    event: React.MouseEvent<HTMLButtonElement> | null,
+    newPage: number,
+  ) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  let emptyHourlyRows = 0;
+
+  useEffect(() => {
+    getWeatherData(location).then((res) => {
+      setDailyRows(dailyDataToRows(res));
+      setHourlyRows(hourlyDataToRows(res));
+    });
+
+    emptyHourlyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - hourlyRows.length) : 0;
+  }, [location]);
+
   return (
     <Box
       sx={{
@@ -42,26 +233,56 @@ export default function WeatherTables() {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Dessert (100g serving)</TableCell>
-                <TableCell align="right">Calories</TableCell>
-                <TableCell align="right">Fat&nbsp;(g)</TableCell>
-                <TableCell align="right">Carbs&nbsp;(g)</TableCell>
-                <TableCell align="right">Protein&nbsp;(g)</TableCell>
+                <TableCell align="right"></TableCell>
+                <TableCell align="right">Temperature&nbsp;(°F)</TableCell>
+                <TableCell align="right">Precipitation</TableCell>
+                <TableCell align="right">Humidity</TableCell>
+                <TableCell align="right">Wind&nbsp;(mph)</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.name}>
+              {(rowsPerPage > 0
+                ? hourlyRows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                : hourlyRows
+              ).map((row) => (
+                <TableRow key={row.t.getTime()}>
                   <TableCell component="th" scope="row">
-                    {row.name}
+                    {timeFormatter.format(row.t)}
                   </TableCell>
-                  <TableCell align="right">{row.calories}</TableCell>
-                  <TableCell align="right">{row.fat}</TableCell>
-                  <TableCell align="right">{row.carbs}</TableCell>
-                  <TableCell align="right">{row.protein}</TableCell>
+                  <TableCell align="right">{row.t2mv}</TableCell>
+                  <TableCell align="right">{`${row.ppmv}%`}</TableCell>
+                  <TableCell align="right">{`${row.rh2mv}%`}</TableCell>
+                  <TableCell align="right">{row.ws10mv}</TableCell>
                 </TableRow>
               ))}
+              {emptyHourlyRows > 0 && (
+                <TableRow style={{ height: 53 * emptyHourlyRows }}>
+                  <TableCell colSpan={6} />
+                </TableRow>
+              )}
             </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TablePagination
+                  rowsPerPageOptions={[6, 12, { label: 'All', value: -1 }]}
+                  colSpan={3}
+                  count={hourlyRows.length}
+                  rowsPerPage={rowsPerPage}
+                  page={page}
+                  slotProps={{
+                    select: {
+                      inputProps: {
+                        'aria-label': 'rows per page',
+                      },
+                      native: true,
+                    },
+                  }}
+                  onPageChange={handleChangePage}
+                  onRowsPerPageChange={handleChangeRowsPerPage}
+                  ActionsComponent={TablePaginationActions}
+                />
+              </TableRow>
+            </TableFooter>
           </Table>
         </TableContainer>
       </Box>
@@ -72,23 +293,23 @@ export default function WeatherTables() {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Dessert (100g serving)</TableCell>
-                <TableCell align="right">Calories</TableCell>
-                <TableCell align="right">Fat&nbsp;(g)</TableCell>
-                <TableCell align="right">Carbs&nbsp;(g)</TableCell>
-                <TableCell align="right">Protein&nbsp;(g)</TableCell>
+                <TableCell align="right"></TableCell>
+                <TableCell align="right">Temperature&nbsp;(°F)</TableCell>
+                <TableCell align="right">Precipitation</TableCell>
+                <TableCell align="right">Humidity</TableCell>
+                <TableCell align="right">Wind&nbsp;(mph)</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.name}>
+              {dailyRows.map((row) => (
+                <TableRow key={row.t.toDateString()}>
                   <TableCell component="th" scope="row">
-                    {row.name}
+                    {dateFormatter.format(row.t)}
                   </TableCell>
-                  <TableCell align="right">{row.calories}</TableCell>
-                  <TableCell align="right">{row.fat}</TableCell>
-                  <TableCell align="right">{row.carbs}</TableCell>
-                  <TableCell align="right">{row.protein}</TableCell>
+                  <TableCell align="right">{row.t2mv}</TableCell>
+                  <TableCell align="right">{`${row.ppmv}%`}</TableCell>
+                  <TableCell align="right">{`${row.rh2mv}%`}</TableCell>
+                  <TableCell align="right">{row.ws10mv}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

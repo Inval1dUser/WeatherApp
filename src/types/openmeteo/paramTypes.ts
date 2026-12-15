@@ -94,7 +94,10 @@ export type DailyVariable =
     | "wind_gusts_10m_max"
     | "wind_direction_10m_dominant"
     | "shortwave_radiation_sum"
-    | "et0_fao_evapotranspiration";
+    | "et0_fao_evapotranspiration"
+    | "relative_humidity_2m_max"
+    | "relative_humidity_2m_min"
+    | "relative_humidity_2m_mean";
 
 export type WeatherModel =
     | "best_match"

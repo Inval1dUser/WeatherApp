@@ -17,7 +17,7 @@ export default interface OpenMeteoParams {
     elevation?: number;
     cell_selection?: CellSelection;
 
-    timezone: "auto";
+    timezone: string;
     start_date?: ISODateString;
     end_date?: ISODateString;
 

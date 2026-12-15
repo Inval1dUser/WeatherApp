@@ -10,7 +10,6 @@ function App() {
       <section id='center'>
         <div className='options'>
           {/* Put options component here when after impl*/}
-          <p>options</p>
         </div>
         <div className='map'>
           <Map/>
@@ -20,7 +19,7 @@ function App() {
 
       <section id='data-display'>
         <div className='spacer'></div>
-        <WeatherTables />
+        <WeatherTables/>
         <div className='spacer'></div>
       </section>
       <div className="ticks"></div>

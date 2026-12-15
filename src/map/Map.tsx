@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { addMapboxProtocolSupport } from "@openmeteo/weather-map-layer";
@@ -7,8 +7,11 @@ import { getWeatherLayer } from "../api/client";
 
 import WeatherPopUp from "../components/WeatherPopUp";
 import RadarSwitch from "../components/RadarSwitch";
+import { LocationContext } from "../main";
 
 export default function Map() {
+  const { setLocation } = useContext(LocationContext);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const toggleWindRef = useRef<((enabled: boolean) => void) | null>(null);
@@ -36,7 +39,7 @@ export default function Map() {
     const map = new mapboxgl.Map({
       accessToken: import.meta.env.VITE_MAPBOX_ACCESS_TOKEN,
       container,
-      center: [-71.06776, 42.35816],
+      center: [-74, 40.77], // New York
       zoom: 9,
     });
 
@@ -57,6 +60,8 @@ export default function Map() {
         setWeatherPopup(null);
         return;
       }
+
+      setLocation({ lat: lngLat.lat, lon: lngLat.lng });
 
       const container = document.createElement("div");
       popup.setLngLat(lngLat).setDOMContent(container).addTo(map);
