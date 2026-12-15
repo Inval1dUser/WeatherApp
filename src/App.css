@@ -1,5 +1,13 @@
-body {
-  margin: 0;
+#root {
+  --text: var(--mui-palette-text-secondary);
+  --text-h: var(--mui-palette-text-primary);
+  --bg: var(--mui-palette-background-paper);
+  --border: var(--mui-palette-divider);
+  --code-bg: var(--mui-palette-action-hover);
+  --social-bg: var(--mui-palette-background-paper);
+  --accent: var(--mui-palette-primary-main);
+  --accent-bg: var(--mui-palette-action-selected);
+  --shadow: var(--mui-shadows-4);
 }
 
 .app-container {
@@ -25,12 +33,11 @@ body {
   flex: 1;
   height: 100%;
   width: 100%;
-  margin: 0vh 2vw 0vh 2vw;
-  border-radius: 5px;
   overflow: hidden;
 }
 
 #data-display {
+  text-align: center;
   display: block;
   box-sizing: border-box;
   width: 100%;

@@ -2,12 +2,16 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { getPasswordError } from "../logic/passwordValidation";
 
-//material UI
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
-import FormHelperText from "@mui/material/FormHelperText";
 import CircularProgress from "@mui/material/CircularProgress";
+import TextField from "@mui/material/TextField";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
 
 type LoginProps = {
   onSuccess: () => void;
@@ -17,10 +21,10 @@ export default function Login({ onSuccess }: LoginProps) {
   const [message, setMessage] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordTyped, setPasswordTyped] = useState(false);
+  const passwordError = passwordTyped ? getPasswordError(password) : "";
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  const passwordError = getPasswordError(password);
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -58,73 +62,67 @@ export default function Login({ onSuccess }: LoginProps) {
 
   return (
     <form onSubmit={handleSubmit} onChange={() => setMessage("")}>
-      <div className="auth-modal__fields">
-        <label>
-          Username
-          <input
-            name="username"
-            type="text"
-            autoComplete="username"
-            required
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
-        </label>
-        <label>
-          Password
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          {!message && password && passwordError && (
-            <FormHelperText error role="status">
-              {passwordError}
-            </FormHelperText>
-          )}
-        </label>
+      <Stack spacing={1}>
+        <TextField
+          required
+          label="Username"
+          name="username"
+          autoComplete="username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+        />
+        <TextField
+          required
+          label="Password"
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          type="password"
+          onChange={(event) => {
+            setPassword(event.target.value);
+            setPasswordTyped(true);
+          }}
+          error={Boolean(passwordError)}
+          helperText={passwordError}
+        />
         <FormGroup>
           <FormControlLabel
             control={
               <Checkbox
-                name="rememberMe"
                 checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
+                onChange={(event) => setRememberMe(event.target.checked)}
               />
             }
             label="Remember me"
-            sx={{
-              "&&": {
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                whiteSpace: "nowrap",
-              },
-              "& .MuiFormControlLabel-label": {
-                fontSize: "0.75rem",
-              },
-            }}
           />
         </FormGroup>
 
-        {message && <p role="status">{message}</p>}
-      </div>
-      <button
-        className="auth-modal__submit"
-        type="submit"
-        disabled={isLoading}
-        aria-busy={isLoading}
-        aria-label={isLoading ? "Logging in" : "Login"}
-      >
-        {isLoading ? (
-          <CircularProgress size={18} thickness={4} color="inherit" />
-        ) : (
-          "Login"
-        )}
-      </button>
+        <Snackbar
+          open={Boolean(message)}
+          autoHideDuration={4000}
+          onClose={() => setMessage("")}
+        >
+          <Alert severity="error" onClose={() => setMessage("")}>
+            {message}
+          </Alert>
+        </Snackbar>
+
+        <Box sx={{ display: "flex", justifyContent: "center" }}>
+          <Button
+            variant="contained"
+            type="submit"
+            disabled={isLoading}
+            aria-busy={isLoading}
+            aria-label={isLoading ? "Logging in" : "Login"}
+          >
+            {isLoading ? (
+              <CircularProgress size={18} thickness={4} color="inherit" />
+            ) : (
+              "Login"
+            )}
+          </Button>
+        </Box>
+      </Stack>
     </form>
   );
 }

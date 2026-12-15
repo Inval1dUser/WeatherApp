@@ -9,7 +9,45 @@ import {
 import AuthModal from "./AuthModal";
 import { useLocation } from "../context/LocationContext";
 import { useAuth } from "../context/AuthContext";
+import { styled, alpha, type Theme } from '@mui/material/styles';
+import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import InputBase from '@mui/material/InputBase';
+import SearchIcon from '@mui/icons-material/Search';
+import PendingIcon from '@mui/icons-material/Pending';
+import LoginIcon from '@mui/icons-material/Login';
+import LogoutIcon from '@mui/icons-material/Logout';
+import Container from "@mui/material/Container";
+import { Button, IconButton, Stack, Tooltip } from "@mui/material";
+
 import "./Navbar.css";
+
+const Search = styled('div')(({ theme }) => ({
+  position: 'relative',
+  borderRadius: theme.shape.borderRadius,
+  backgroundColor: alpha(theme.palette.common.white, 0.15),
+  '&:hover': {
+    backgroundColor: alpha(theme.palette.common.white, 0.25),
+  },
+  flex: '1 1 0',
+  minWidth: 0,
+  [theme.breakpoints.up('sm')]: {
+    marginLeft: theme.spacing(1),
+    width: 'auto',
+  },
+}));
+
+const SearchIconWrapper = styled('div')(({ theme }) => ({
+  padding: theme.spacing(0, 2),
+  height: '100%',
+  position: 'absolute',
+  pointerEvents: 'none',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+}));
 
 type CoordinateInput =
   | { kind: "place" }
@@ -50,7 +88,24 @@ function parseCoordinateInput(query: string): CoordinateInput {
   return { kind: "coordinates", lat, lon };
 }
 
-const Navbar = () => {
+const StyledInputBase = styled(InputBase)(({ theme }) => ({
+  color: 'inherit',
+  width: '100%',
+  '& .MuiInputBase-input': {
+    padding: theme.spacing(1, 1, 1, 0),
+    // vertical padding + font size from searchIcon
+    paddingLeft: `calc(1em + ${theme.spacing(4)})`,
+    transition: theme.transitions.create('width'),
+    [theme.breakpoints.up('sm')]: {
+      width: '12ch',
+      '&:focus': {
+        width: '20ch',
+      },
+    },
+  },
+}));
+
+export default function Navbar() {
   const [account, setAccount] = useState<AccountState>({ status: "idle" });
   const [searchQuery, setSearchQuery] = useState("");
   const [searchState, setSearchState] = useState<LocationSearchState>({
@@ -177,121 +232,165 @@ const Navbar = () => {
     }
   };
 
+  const authLabel = isLoading ? "Loading..." : isLoggedIn ? "Log out" : "Login";
+
   return (
-    <header className="navbar">
-      <Link className="navbar__brand" to="/" aria-label="WeatherApp home">
-        WeatherApp
-      </Link>
-
-      {/* Keep this placeholder until we decide between news or page links. */}
-      <section>
-        <span>
-          <Link to="/aboutUs">About Us</Link>
-        </span>
-      </section>
-
-      <nav className="navbar__actions" aria-label="Main navigation">
-        <div className="navbar__search-container">
-          <div
-            className="navbar__search"
-            role="search"
-            aria-label="Search locations"
+    <>
+      <AppBar position="relative">
+        <Container maxWidth="xl">
+          <Toolbar
+            disableGutters
+            sx={{
+              flexWrap: { xs: "wrap", sm: "nowrap" },
+              gap: 1,
+              py: { xs: 1, sm: 0 },
+            }}
           >
-            <input
-              type="search"
-              aria-label="Search locations"
-              placeholder="City or lat, lon"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              onKeyDown={handleSearchKeyDown}
-              aria-autocomplete="list"
-              aria-expanded={currentSearchState.results.length > 0}
-              aria-controls={
-                currentSearchState.results.length > 0
-                  ? "location-search-results"
-                  : undefined
-              }
-              aria-invalid={Boolean(currentSearchState.error)}
-              aria-describedby={
-                currentSearchState.error ? "location-search-error" : undefined
-              }
-            />
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              className="navbar__search-icon"
+            <Box
+              component={Link}
+              to="/"
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                color: "inherit",
+                textDecoration: "none",
+              }}
             >
-              <circle cx="8.5" cy="8.5" r="5.5" />
-              <path d="m13 13 4 4" />
-            </svg>
-          </div>
-          {currentSearchState.status === "loading" && query.length >= 2 && (
-            <p className="navbar__search-status" role="status">
-              Searching locations...
-            </p>
-          )}
-          {currentSearchState.error && (
-            <p
-              id="location-search-error"
-              className="navbar__search-error"
-              role="alert"
-            >
-              {currentSearchState.error}
-            </p>
-          )}
-          {currentSearchState.status === "results" &&
-            currentSearchState.results.length > 0 && (
-              <div className="navbar__search-results">
-                <p className="navbar__search-results-heading">
-                  Choose a location
-                </p>
-                <ul id="location-search-results">
-                  {currentSearchState.results.map((option) => (
-                    <li
-                      key={`${option.name}-${option.latitude}-${option.longitude}`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => handleLocationSelect(option)}
-                      >
-                        <span className="navbar__search-result-name">
-                          {option.name}
-                        </span>
-                        <span className="navbar__search-result-detail">
-                          {[option.admin1, option.admin2, option.country]
-                            .filter(
-                              (part, index, parts) =>
-                                Boolean(part) && parts.indexOf(part) === index,
-                            )
-                            .join(", ") || "Location details unavailable"}
-                        </span>
-                        <span className="navbar__search-result-coordinates">
-                          {option.latitude.toFixed(3)},{" "}
-                          {option.longitude.toFixed(3)}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-        </div>
-        {!isLoading && isLoggedIn && (
-          <NavLink className="navbar__button navbar__map" to="/map">
-            <MapOutlinedIcon />
-            Map
-          </NavLink>
-        )}
-        <button
-          className="navbar__button"
-          type="button"
-          onClick={handleAccountAction}
-          disabled={isLoading}
-        >
-          {isLoading ? "Loading..." : isLoggedIn ? "Log out" : "Login"}
-        </button>
-      </nav>
+              <MapOutlinedIcon />
+              <Typography variant="h6" noWrap>
+                WeatherApp
+              </Typography>
+            </Box>
 
+            <Button component={Link} to="/aboutUs" color="inherit">
+              About Us
+            </Button>
+            <Box sx={{ flexGrow: 1 }} />
+
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ alignItems: "center", width: { xs: "100%", sm: "auto" } }}
+            >
+              {!isLoading && isLoggedIn && (
+                <Button
+                  component={NavLink}
+                  to="/map"
+                  color="inherit"
+                  variant="outlined"
+                  size="small"
+                  startIcon={<MapOutlinedIcon />}
+                  sx={(theme: Theme) => ({
+                    flexShrink: 0,
+                    borderColor: alpha(theme.palette.common.white, 0.35),
+                    "&:hover": {
+                      borderColor: theme.palette.common.white,
+                      bgcolor: alpha(theme.palette.common.white, 0.12),
+                    },
+                    '&[aria-current="page"]': {
+                      bgcolor: theme.palette.secondary.main,
+                      borderColor: theme.palette.secondary.main,
+                      color: theme.palette.secondary.contrastText,
+                    },
+                  })}
+                >
+                  Map
+                </Button>
+              )}
+              <Box sx={{ position: "relative", flex: 1, minWidth: 0 }}>
+                <Search role="search" aria-label="Search locations">
+                  <SearchIconWrapper>
+                    <SearchIcon />
+                  </SearchIconWrapper>
+                  <StyledInputBase
+                    type="search"
+                    placeholder="City or lat, lon"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    onKeyDown={handleSearchKeyDown}
+                    inputProps={{
+                      "aria-label": "Search locations",
+                      "aria-autocomplete": "list",
+                      "aria-expanded": currentSearchState.results.length > 0,
+                      "aria-controls": currentSearchState.results.length > 0
+                        ? "location-search-results" : undefined,
+                      "aria-invalid": Boolean(currentSearchState.error),
+                      "aria-describedby": currentSearchState.error
+                        ? "location-search-error" : undefined,
+                    }}
+                  />
+                </Search>
+                {currentSearchState.status === "loading" && query.length >= 2 && (
+                  <p className="navbar__search-status" role="status" style={{ color: "inherit" }}>
+                    Searching locations...
+                  </p>
+                )}
+                {currentSearchState.error && (
+                  <p
+                    id="location-search-error"
+                    className="navbar__search-error"
+                    role="alert"
+                  >
+                    {currentSearchState.error}
+                  </p>
+                )}
+                {currentSearchState.status === "results" &&
+                  currentSearchState.results.length > 0 && (
+                    <Box
+                      className="navbar__search-results"
+                      sx={{ maxWidth: { xs: "100%", sm: "none" } }}
+                    >
+                      <p className="navbar__search-results-heading">
+                        Choose a location
+                      </p>
+                      <ul id="location-search-results">
+                        {currentSearchState.results.map((option) => (
+                          <li
+                            key={`${option.name}-${option.latitude}-${option.longitude}`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handleLocationSelect(option)}
+                            >
+                              <span className="navbar__search-result-name">
+                                {option.name}
+                              </span>
+                              <span className="navbar__search-result-detail">
+                                {[option.admin1, option.admin2, option.country]
+                                  .filter(
+                                    (part, index, parts) =>
+                                      Boolean(part) && parts.indexOf(part) === index,
+                                  )
+                                  .join(", ") || "Location details unavailable"}
+                              </span>
+                              <span className="navbar__search-result-coordinates">
+                                {option.latitude.toFixed(3)},{" "}
+                                {option.longitude.toFixed(3)}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </Box>
+                  )}
+              </Box>
+              <Tooltip title={authLabel}>
+                <span>
+                  <IconButton
+                    aria-label={authLabel}
+                    onClick={handleAccountAction}
+                    disabled={isLoading}
+                    color="inherit"
+                  >
+                    {isLoading ? <PendingIcon /> : isLoggedIn ? <LogoutIcon /> : <LoginIcon />}
+                  </IconButton>
+                </span>
+              </Tooltip>
+            </Stack>
+          </Toolbar>
+        </Container>
+      </AppBar>
       <AuthModal
         isOpen={account.status === "login"}
         onClose={() => setAccount({ status: "idle" })}
@@ -305,8 +404,6 @@ const Navbar = () => {
           {account.message}
         </p>
       )}
-    </header>
+    </>
   );
-};
-
-export default Navbar;
+}
