@@ -1,18 +1,50 @@
 import { createTheme } from '@mui/material/styles';
 
 const theme = createTheme({
-  cssVariables: true,
+  cssVariables: {
+    colorSchemeSelector: 'class',
+  },
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: '#1976d2' },
-        secondary: { main: '#dc004e' },
+        primary: {
+          main: '#38372b',
+          contrastText: '#F7F5EA',
+        },
+        secondary: {
+          main: '#615E4C',
+          contrastText: '#F7F5EA',
+        },
+        background: {
+          default: '#E8E4C9',
+          paper: '#F7F5EA',
+        },
+        text: {
+          primary: '#180423',
+          secondary: '#594D61',
+        },
+        divider: 'rgba(24, 4, 35, 0.14)',
       },
     },
     dark: {
       palette: {
-        primary: { main: '#90caf9' },
-        secondary: { main: '#f48fb1' },
+        primary: {
+          main: '#670F74',
+          contrastText: '#E8E4C9',
+        },
+        secondary: {
+          main: '#898672',
+          contrastText: '#180423',
+        },
+        background: {
+          default: '#180423',
+          paper: '#2d2731',
+        },
+        text: {
+          primary: '#E8E4C9',
+          secondary: '#898672',
+        },
+        divider: 'rgba(137, 134, 114, 0.28)',
       },
     },
   },
