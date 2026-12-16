@@ -119,8 +119,8 @@ export default function AboutUs() {
               <div>
                 <List style={{
                   textAlign: 'center',
-                  display: 'flex', 
-                  flexDirection: 'column', 
+                  display: 'flex',
+                  flexDirection: 'column',
                   alignItems: 'center'
                 }}>
                   <ListItem style={{ justifyContent: 'center', textAlign: 'center', ...textUnderline }}>
