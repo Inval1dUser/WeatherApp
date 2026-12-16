@@ -14,6 +14,7 @@ import NotFound from "./notFound/NotFound.tsx";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import theme from "./providers/theme.tsx";
 import AboutUs from "./aboutUs/AboutUs.tsx";
+import { getSession } from "./api/authClient";
 
 function Root() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -24,11 +25,10 @@ function Root() {
 
     const checkSession = async () => {
       try {
-        const res = await fetch("/api/me", {
-          signal: controller.signal,
-        });
-
-        setIsLoggedIn(res.ok);
+        const session = await getSession(controller.signal);
+        if (!controller.signal.aborted) {
+          setIsLoggedIn(session !== null);
+        }
       } catch {
         if (!controller.signal.aborted) {
           setIsLoggedIn(false);
