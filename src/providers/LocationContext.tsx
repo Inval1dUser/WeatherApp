@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
+import { reverseGeocode } from "../api/openmeteo/mapboxGeocoding";
 
 export interface Location {
   lat: number;
   lon: number;
+  name?: string;
 }
 
 interface LocationContextValue {
@@ -24,6 +26,10 @@ function isLocation(value: unknown): value is Location {
     typeof value.lat !== "number" ||
     typeof value.lon !== "number"
   ) {
+    return false;
+  }
+
+  if ("name" in value && typeof value.name !== "string") {
     return false;
   }
 
@@ -54,6 +60,30 @@ function getInitialLocation(): Location {
 
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState(getInitialLocation);
+
+  useEffect(() => {
+    if (location.name) return;
+
+    const controller = new AbortController();
+    const { lat, lon } = location;
+
+    reverseGeocode(lat, lon, controller.signal)
+      .then((name) => {
+        if (!name) return;
+        setLocation((current) =>
+          current.lat === lat && current.lon === lon && !current.name
+            ? { ...current, name }
+            : current,
+        );
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.warn("Could not resolve the location name.", error);
+        }
+      });
+
+    return () => controller.abort();
+  }, [location]);
 
   useEffect(() => {
     try {

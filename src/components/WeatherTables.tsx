@@ -22,7 +22,7 @@ import type {
   HourlyVariable,
   ISODateString,
 } from "../types/openmeteo/paramTypes";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, type Location } from "../providers/LocationContext";
 import {
   temperatureLabels,
@@ -58,6 +58,10 @@ interface WeatherTableState {
   dailyRows: Row[];
   hourlyRows: Row[];
   error?: string;
+}
+
+function hasSameCoordinates(first: Location, second: Location) {
+  return first.lat === second.lat && first.lon === second.lon;
 }
 
 interface TablePaginationActionsProps {
@@ -217,12 +221,17 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
 export default function WeatherTables() {
   const { location } = useLocation();
   const { options } = useOptions();
+  const weatherLocation = useMemo(
+    () => ({ lat: location.lat, lon: location.lon }),
+    [location.lat, location.lon],
+  );
   const temperature = temperatureLabels[options.temperatureUnit];
   const windSpeed = windSpeedLabels[options.windSpeedUnit];
 
   const [pageState, setPageState] = useState({ location, options, page: 0 });
   const page =
-    pageState.location === location && pageState.options === options
+    hasSameCoordinates(pageState.location, location) &&
+    pageState.options === options
       ? pageState.page
       : 0;
   const [rowsPerPage, setRowsPerPage] = useState(6);
@@ -235,7 +244,8 @@ export default function WeatherTables() {
     hourlyRows: [],
   });
   const currentWeatherState: WeatherTableState =
-    weatherState.location === location && weatherState.options === options
+    hasSameCoordinates(weatherState.location, location) &&
+    weatherState.options === options
       ? weatherState
       : { location, options, status: "loading", dailyRows: [], hourlyRows: [] };
   const { dailyRows, hourlyRows } = currentWeatherState;
@@ -257,11 +267,11 @@ export default function WeatherTables() {
   useEffect(() => {
     let isCurrentRequest = true;
 
-    getWeatherData(location, options)
+    getWeatherData(weatherLocation, options)
       .then((res) => {
         if (!isCurrentRequest) return;
         setWeatherState({
-          location,
+          location: weatherLocation,
           options,
           status: "loaded",
           dailyRows: dailyDataToRows(res),
@@ -272,7 +282,7 @@ export default function WeatherTables() {
         if (!isCurrentRequest) return;
         console.error("Could not fetch weather data", error);
         setWeatherState({
-          location,
+          location: weatherLocation,
           options,
           status: "error",
           dailyRows: [],
@@ -284,7 +294,7 @@ export default function WeatherTables() {
     return () => {
       isCurrentRequest = false;
     };
-  }, [location, options]);
+  }, [weatherLocation, options]);
 
   return (
     <Box

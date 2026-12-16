@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "server": "node --watch --env-file=.env src/server/index.ts"
+    "server": "node --watch --env-file=.env src/api/express/index.ts",
+    "test": "vitest"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -18,7 +19,6 @@
     "@mui/x-date-pickers": "^9.19.0",
     "@openmeteo/weather-map-layer": "^0.3.3",
     "@types/bcrypt": "^6.0.0",
-    "axios": "^1.22.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "dayjs": "^1.11.23",
