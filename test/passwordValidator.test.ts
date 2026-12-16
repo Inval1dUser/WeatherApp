@@ -17,4 +17,8 @@ describe("getPasswordError", ()=>{
     it("Reject unmatched passwords", ()=>{
         expect(getPasswordError("NormalPassword123!", "DifferentPassword123!")).toBe("Passwords do not match.");
     });
+
+    it("Reject password with spaces", ()=>{
+        expect(getPasswordError("Normal Password123!")).toBe("Password must not contain spaces.");
+    });
 });
