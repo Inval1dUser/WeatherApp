@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { } from "@mui/material/themeCssVarsAugmentation";
-import { Avatar, Box, Container, List, ListItem, ListItemButton } from "@mui/material";
+import { Avatar, Box, Container, Grid, List, ListItem, ListItemButton } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Navbar from "../components/Navbar";
 import theme from "../providers/theme";
@@ -38,8 +38,6 @@ const textUnderline: CSSProperties = {
   textDecorationColor: '#a0979aff',
   textDecorationThickness: '.075em',
 };
-
-const rowDivider = '1px solid color-mix(in srgb, var(--mui-palette-primary-main), transparent 30%)';
 
 export default function AboutUs() {
   return (
@@ -82,8 +80,7 @@ export default function AboutUs() {
             textAlign: 'center',
             textAlignLast: 'center',
           }}>
-            <h1 style={{
-              fontFamily: 'Plus Jakarta Sans, sans-serif',
+            <h1 className="about-heading-font" style={{
               fontSize: 'clamp(4rem, 6vw, 3rem)',
               fontWeight: 'bold',
               color: 'var(--text)',
@@ -100,6 +97,7 @@ export default function AboutUs() {
             width: 'fit-content',
             maxWidth: '100%',
             marginInline: 'auto',
+            alignContent: 'center',
           }}>
             <article className="about-body" style={{
               display: 'block',
@@ -113,7 +111,7 @@ export default function AboutUs() {
               width: 0,
               minWidth: '100%',
             }}>
-              <p style={{fontWeight: 'bold'}}>
+              <p style={{ fontWeight: 'bold' }}>
                 Welcome to the Weather Tracker, a simple way to check the weather
                 wherever you are headed.
               </p>
@@ -122,10 +120,6 @@ export default function AboutUs() {
                 conditions on the map, and create an account to keep your preferences
                 with you. Choose "Remember me" and we will keep you signed in on your
                 device.
-              </p>
-              <p>
-                Weather Tracker is a student project built with React and TypeScript
-                for the Winter 2026 Project 2 course.
               </p>
             </article>
             <div style={{
@@ -136,81 +130,59 @@ export default function AboutUs() {
               marginTop: '1.5em',
               marginBlock: '1.5em',
             }}>
-              <Box sx={{
-                minWidth: '20em',
-                padding: '1em 1.5em',
-                border: '1px solid color-mix(in srgb, var(--mui-palette-primary-main), white 30%)',
-                borderRadius: '16px',
-                backgroundColor: 'color-mix(in srgb, var(--mui-palette-background-default), white 3%)', // slightly lighter than the page
-              }}>
-                <h2 style={{
-                  fontFamily: 'Plus Jakarta Sans, sans-serif',
-                  fontSize: '1.5rem',
-                  textAlign: 'left',
-                  margin: 0,
-                  paddingBottom: '0.75em',
-                  borderBottom: rowDivider,
-                }}>
-                  Project Tooling & Tech Stack
-                </h2>
-                <List disablePadding>
-                  {techStack.map(({ val_, icons }) => (
-                    <ListItem
-                      key={val_}
-                      disablePadding
-                      sx={{ '&:not(:last-child)': { borderBottom: rowDivider }, gap: '1.5em', padding: '0.75em 0.25em' }}
-                    >
+              
+                <Box className="about-card">
+                  <h2 className="about-card-title about-heading-font">
+                    Project Tooling & Tech Stack
+                  </h2>
+                  <List disablePadding>
+                    {techStack.map(({ val_, icons }) => (
+                      <ListItem
+                        key={val_}
+                        disablePadding
+                        className="about-row about-row-spaced"
+                      >
 
-                      <span style={{ flexGrow: 1, textAlign: 'left' }}>{val_}</span>
-                      <span style={{ display: 'flex', gap: '0.5em' }}>
-                        {icons.map((icon) => (
-                          <img key={icon} src={icon} alt="" style={{
-                            width: '42px',
-                            height: '42px',
-                            objectFit: 'contain',
-                            padding: '.0125rem',
-                            boxSizing: 'border-box',
-                            borderRadius: '6px',
-                          }} />
-                        ))}
-                      </span>
-                    </ListItem>
-                  ))}
-                </List>
-              </Box>
-              <Box sx={{
-                minWidth: '20em',
-                padding: '1em 1.5em',
-                border: '1px solid color-mix(in srgb, var(--mui-palette-primary-main), white 30%)',
-                borderRadius: '16px',
-                backgroundColor: 'color-mix(in srgb, var(--mui-palette-background-default), white 3%)', // slightly lighter than the page
-              }}>
-                <h2 style={{
-                  fontFamily: 'Plus Jakarta Sans, sans-serif',
-                  fontSize: '1.5rem',
-                  textAlign: 'left',
-                  margin: 0,
-                  paddingBottom: '0.75em',
-                  borderBottom: rowDivider,
-                }}>
-                  Project Members
-                </h2>
-                <List disablePadding>
-                  {memberList.map(({ name, url }) => (
-                    <ListItem key={name} disablePadding sx={{ '&:not(:last-child)': { borderBottom: rowDivider } }}>
-                      <ListItemButton component="a" href={url} target="_blank" rel="noreferrer" sx={{ gap: '1.5em', padding: '0.75em 0.25em' }}>
-
-                        <span style={{ flexGrow: 1, textAlign: 'left' }}>{name}</span>
-                        {/* Same 42px slot as the tech stack logos, so rows in both cards match */}
-                        <span style={{ width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <OpenInNewIcon fontSize="small" />
+                        <span className="about-row-label">{val_}</span>
+                        <span style={{ display: 'flex', gap: '0.5em' }}>
+                          {icons.map((icon) => (
+                            <img key={icon} src={icon} alt="" className="about-icon about-logo" />
+                          ))}
                         </span>
-                      </ListItemButton>
-                    </ListItem>
-                  ))}
-                </List>
-              </Box>
+                      </ListItem>
+                    ))}
+                  </List>
+                </Box>
+                <Box className="about-card">
+                  <h2 className="about-card-title about-heading-font">
+                    Project Members
+                  </h2>
+                  <List disablePadding>
+                    {memberList.map(({ name, url }) => (
+                      <ListItem key={name} disablePadding className="about-row">
+                        <ListItemButton component="a" href={url} target="_blank" rel="noreferrer" className="about-row-spaced">
+
+                          <span className="about-row-label">{name}</span>
+                          {/* Same 42px slot as the tech stack logos, so rows in both cards match */}
+                          <span className="about-icon about-icon-centered">
+                            <OpenInNewIcon fontSize="small" />
+                          </span>
+                        </ListItemButton>
+                      </ListItem>
+                    ))}
+                  </List>
+                </Box>
+
             </div>
+
+          </div>
+          <div style={{ widows: '85%', marginInline: '1rem' }}>
+            <article style={{ display: 'flex', paddingInline: '1.5rem' }}>
+              <p className="about-heading-font" style={{ fontWeight: 'bold', textAlign: 'center' }}>
+                Weather Tracker is a student project built with React and TypeScript
+                for the Winter 2026 Project 2 course.
+              </p>
+            </article>
           </div>
         </div>
       </Container>
