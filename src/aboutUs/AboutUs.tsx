@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Container, List, ListItem } from "@mui/material";
 import Navbar from "../components/Navbar";
+import "./AboutUs.css";
 
 const members = [
   "Beck Chandler",

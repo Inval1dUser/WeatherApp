@@ -1,7 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import Login from "./Login";
-import Register from "./Register";
-import "./AuthModal.css";
+import { useState } from "react";
+import LoginForm from "./LoginForm";
+import RegisterForm from "./RegisterForm";
+
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import CloseIcon from '@mui/icons-material/Close';
+import IconButton from "@mui/material/IconButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ToggleButton from "@mui/material/ToggleButton";
 
 type AuthMode = "login" | "register";
 
@@ -11,21 +18,8 @@ type AuthModalProps = {
   onLoginSuccess: () => void;
 };
 
-const AuthModal = ({ isOpen, onClose, onLoginSuccess }: AuthModalProps) => {
+export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModalProps) {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  // Keep the native dialog in sync with the open state controlled by Navbar.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (isOpen && !dialog.open) {
-      dialog.showModal();
-    } else if (!isOpen && dialog.open) {
-      dialog.close();
-    }
-  }, [isOpen]);
 
   const handleClose = () => {
     // Reopen in login mode even if the dialog was closed from registration.
@@ -35,57 +29,64 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }: AuthModalProps) => {
 
   const handleSuccess = () => {
     onLoginSuccess();
-    dialogRef.current?.close();
+    onClose();
+  };
+
+  const handleModeChange = (
+    _event: React.MouseEvent<HTMLElement>,
+    nextMode: AuthMode | null
+  ) => {
+    // Prevent deselecting the active mode when clicking it again.
+    if (nextMode !== null) {
+      setAuthMode(nextMode);
+    }
   };
 
   return (
-    <dialog
-      className="auth-modal"
-      ref={dialogRef}
-      aria-labelledby="auth-modal-title"
-      onClose={handleClose}
-    >
-      <div className="auth-modal__header">
-        <h2 id="auth-modal-title">
-          {authMode === "login" ? "Login" : "Register"}
-        </h2>
-        <button
-          className="auth-modal__close"
-          type="button"
-          aria-label="Close"
-          onClick={() => dialogRef.current?.close()}
+    <Dialog fullWidth open={isOpen} onClose={handleClose}>
+      <DialogTitle>
+        {authMode === "login" ? "Login" : "Register"}
+        <IconButton
+          aria-label="close"
+          onClick={handleClose}
+          sx={{
+            position: 'absolute',
+            right: 8,
+            top: 8
+          }}
         >
-          &times;
-        </button>
-      </div>
-
-      <div className="auth-modal__tabs" aria-label="Account options">
-        <button
-          className={authMode === "login" ? "is-selected" : ""}
-          type="button"
-          aria-pressed={authMode === "login"}
-          onClick={() => setAuthMode("login")}
+          <CloseIcon />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent dividers>
+        <ToggleButtonGroup
+          value={authMode}
+          exclusive
+          fullWidth
+          size="small"
+          color="primary"
+          aria-label="Account options"
+          onChange={handleModeChange}
+          sx={{
+            mb: 2.5,
+            "& .MuiToggleButton-root": {
+              textTransform: "none",
+              fontWeight: 500,
+              "&.Mui-selected": {
+                fontWeight: 600,
+              },
+            },
+          }}
         >
-          Login
-        </button>
-        <button
-          className={authMode === "register" ? "is-selected" : ""}
-          type="button"
-          aria-pressed={authMode === "register"}
-          onClick={() => setAuthMode("register")}
-        >
-          Register
-        </button>
-      </div>
-
-      {isOpen &&
-        (authMode === "login" ? (
-          <Login onSuccess={handleSuccess} />
-        ) : (
-          <Register onSuccess={handleSuccess} />
-        ))}
-    </dialog>
+          <ToggleButton value="login">Login</ToggleButton>
+          <ToggleButton value="register">Register</ToggleButton>
+        </ToggleButtonGroup>
+        {
+          authMode === "login"
+          ? <LoginForm onSuccess={handleSuccess} />
+          : <RegisterForm onSuccess={handleSuccess} />
+        }
+      </DialogContent>
+    </Dialog>
   );
-};
-
-export default AuthModal;
+}

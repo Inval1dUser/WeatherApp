@@ -60,6 +60,7 @@ export default function RadarSwitch({
       <Button
         variant="contained"
         aria-expanded={open}
+        sx={{ pointerEvents: "auto" }}
         onClick={() => setOpen(true)}
       >
         Radar
