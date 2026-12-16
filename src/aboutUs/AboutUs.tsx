@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { } from "@mui/material/themeCssVarsAugmentation";
-import { Avatar, Box, Container, Grid, List, ListItem, ListItemButton } from "@mui/material";
+import { Avatar, Box, Container, Grid, Link, List, ListItem, ListItemButton } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Navbar from "../components/Navbar";
 import theme from "../providers/theme";
@@ -87,7 +87,6 @@ export default function AboutUs() {
               About Us
               <hr className="about-underline"></hr>
             </h1>
-            
 
           </div>
           <div style={{
@@ -178,14 +177,19 @@ export default function AboutUs() {
                 </Box>
               </Container>
             </div>
-                    <div style={{ widows: '85%', marginInline: '1rem' }}>
-            <article style={{ display: 'flex', paddingInline: '1.5rem' }}>
-              <p className="about-heading-font" style={{ fontWeight: 'bold', textAlign: 'center' }}>
-                Weather Tracker is a student project built with React and TypeScript
-                for the Winter 2026 Project 2 course.
-              </p>
-            </article>
-          </div>
+            <div style={{ widows: '85%', marginInline: '1rem' }}>
+              <article style={{ display: 'flex', paddingInline: '1.5rem' }}>
+                <p className="about-heading-font" style={{ fontWeight: 'bold', textAlign: 'center' }}>
+                  Weather Tracker is a student project built with React and TypeScript
+                  for the Winter 2026 Project 2 course.
+                </p>
+              </article>
+              <p disablePadding  style={{ textAlign: 'center'}}>
+                <Link href="https://github.com/Inval1dUser/WeatherApp" target="_blank" rel="noreferrer">
+                  View the project on GitHub
+                </Link>
+            </p>
+            </div>
           </div>
         </div>
       </Container>
