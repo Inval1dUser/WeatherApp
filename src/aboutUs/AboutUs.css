@@ -63,3 +63,18 @@
   align-items: center;
   justify-content: center;
 }
+
+/* Desktop: 3 equal columns sitting side-by-side */
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: inherit;
+  justify-content: center;
+}
+
+/* Phone / Tablet displays */
+@media (max-width: 1024px) {
+  .grid-container {
+    grid-template-columns: 1fr;
+  }
+} 

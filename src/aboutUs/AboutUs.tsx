@@ -129,8 +129,9 @@ export default function AboutUs() {
               gap: '3em',
               marginTop: '1.5em',
               marginBlock: '1.5em',
+              alignContent: 'center',
             }}>
-              
+              <Container className="grid-container">
                 <Box className="about-card">
                   <h2 className="about-card-title about-heading-font">
                     Project Tooling & Tech Stack
@@ -172,17 +173,16 @@ export default function AboutUs() {
                     ))}
                   </List>
                 </Box>
-
+              </Container>
             </div>
-
-          </div>
-          <div style={{ widows: '85%', marginInline: '1rem' }}>
+                    <div style={{ widows: '85%', marginInline: '1rem' }}>
             <article style={{ display: 'flex', paddingInline: '1.5rem' }}>
               <p className="about-heading-font" style={{ fontWeight: 'bold', textAlign: 'center' }}>
                 Weather Tracker is a student project built with React and TypeScript
                 for the Winter 2026 Project 2 course.
               </p>
             </article>
+          </div>
           </div>
         </div>
       </Container>
