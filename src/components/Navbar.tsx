@@ -8,6 +8,7 @@ import {
 import AuthModal from "./AuthModal";
 import { useLocation } from "../providers/LocationContext";
 import { useAuth } from "../AuthContext";
+import { logout } from "../api/authClient";
 
 import { styled, useColorScheme } from '@mui/material/styles';
 import AppBar from '@mui/material/AppBar';
@@ -215,7 +216,13 @@ export default function Navbar() {
   }, [query, setLocation]);
 
   const handleLocationSelect = (result: LocationSearchResult) => {
-    setLocation({ lat: result.latitude, lon: result.longitude });
+    setLocation({
+      lat: result.latitude,
+      lon: result.longitude,
+      name: result.admin1
+        ? `${result.name}, ${result.admin1}`
+        : result.name,
+    });
     setSearchState({ query, status: "selected", results: [] });
   };
 
@@ -238,15 +245,8 @@ export default function Navbar() {
     }
 
     try {
-      const res = await fetch("/api/logout", {
-        method: "POST",
-      });
-
-      if (res.ok) {
-        setIsLoggedIn(false);
-      } else {
-        setAuthError("Logout failed.");
-      }
+      await logout();
+      setIsLoggedIn(false);
     } catch {
       setAuthError("Unable to connect to the server.");
     }

@@ -52,7 +52,7 @@ Before getting started on the project, let your trainer know your project themes
 -   HTML5
 -   CSS3
 -   React Router
--   Axios or Fetch API
+-   Fetch API
 -   Note + Npm
 -   Vite (to serve application)
 -   Git

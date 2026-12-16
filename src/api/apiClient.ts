@@ -1,25 +1,50 @@
-import axios, { type AxiosResponse } from "axios";
+export class ApiError extends Error {
+  readonly status: number;
 
-const API_URL = "http://localhost:8000/api"; 
+  constructor(
+    message: string,
+    status: number,
+  ) {
+    super(message);
+    this.status = status;
+  }
+}
 
-const headers: Record<string, string> = {
-  'Content-Type': 'application/json',
-};
-
-const apiClient = axios.create({
-  baseURL: API_URL,
-  headers: {
-    'Content-Type': headers['Content-Type'],
-  },
-});
-
-// redefine with the appropriate params
-export const apiRequest = async <T>(url: string, method: 'GET' | 'POST' | 'PUT' | 'DELETE', data?: any): Promise<T> => {
-  const response: AxiosResponse<T> = await apiClient({
-    url,
-    method,
-    params: data
+export async function apiRequest<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const response = await fetch(`/api${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...init.headers,
+    },
   });
 
-  return response.data;
-};
+  if (!response.ok) {
+    let message = "Request failed.";
+
+    try {
+      const data: unknown = await response.json();
+      if (
+        typeof data === "object" &&
+        data !== null &&
+        "error" in data &&
+        typeof data.error === "string"
+      ) {
+        message = data.error;
+      }
+    } catch {
+      // Keep the default message for empty or non-JSON error responses.
+    }
+
+    throw new ApiError(message, response.status);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return (await response.json()) as T;
+}

@@ -64,7 +64,6 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
           exclusive
           fullWidth
           size="small"
-          color="primary"
           aria-label="Account options"
           onChange={handleModeChange}
           sx={{

@@ -58,6 +58,19 @@ const theme = createTheme({
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { textTransform: 'none' } },
     },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          "&.Mui-selected": {
+            color: theme.vars.palette.primary.contrastText,
+            backgroundColor: theme.vars.palette.primary.main,
+            "&:hover": {
+              backgroundColor: theme.vars.palette.primary.dark,
+            },
+          },
+        }),
+      },
+    },
   },
 });
 
