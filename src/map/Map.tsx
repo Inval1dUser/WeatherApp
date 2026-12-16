@@ -7,7 +7,8 @@ import { getWeatherLayer } from "../api/client";
 
 import WeatherPopUp from "../components/WeatherPopUp";
 import RadarSwitch from "../components/RadarSwitch";
-import { useLocation } from "../context/LocationContext";
+import { useLocation } from "../providers/LocationContext";
+import Box from "@mui/material/Box";
 
 export default function Map() {
   const { location, setLocation } = useLocation();
@@ -251,10 +252,47 @@ export default function Map() {
   }, [windOpacity, windRadarOn, layerReady]);
 
   return (
-    <div style={{ position: "relative", minHeight: 0 }}>
-      <div style={{ height: "100%" }} id="map-container" ref={containerRef} />
+    <Box
+      sx={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        minHeight: 0,
+        "& .mapboxgl-popup-content": {
+          p: 0,
+          bgcolor: "transparent",
+          boxShadow: "none",
+          borderRadius: 0,
+        },
+        "& .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip, & .mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip, & .mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip": {
+          borderTopColor: "background.paper",
+        },
+        "& .mapboxgl-popup-anchor-top .mapboxgl-popup-tip, & .mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip, & .mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip": {
+          borderBottomColor: "background.paper",
+        },
+        "& .mapboxgl-popup-anchor-left .mapboxgl-popup-tip": {
+          borderRightColor: "background.paper",
+        },
+        "& .mapboxgl-popup-anchor-right .mapboxgl-popup-tip": {
+          borderLeftColor: "background.paper",
+        },
+      }}
+    >
+      <Box id="map-container" ref={containerRef} sx={{ width: "100%", height: "100%" }} />
 
-      <div className="radar-overlay">
+      <Box
+        sx={{
+          position: "absolute",
+          inset: "clamp(8px, 1.6vmin, 16px)",
+          bottom: 34, // Keep Mapbox attribution visible and clickable
+          zIndex: 1,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-end",
+          gap: 1,
+          pointerEvents: "none",
+        }}
+      >
         <RadarSwitch
           pending={pending}
           temperatureRadarOn={tempRadarOn}
@@ -274,12 +312,13 @@ export default function Map() {
           setPrecipitationOpacity={setPrecipitationOpacity}
           setWindOpacity={setWindOpacity}
         />
-      </div>
+      </Box>
+
       {weatherPopup &&
         createPortal(
           <WeatherPopUp coordinates={weatherPopup.coordinates} />,
           weatherPopup.container,
         )}
-    </div>
+    </Box>
   );
 }

@@ -1,10 +1,7 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { getPasswordError } from "../logic/passwordValidation";
+import { getPasswordError } from "../providers/passwordValidation";
 
-import FormGroup from "@mui/material/FormGroup";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
 import TextField from "@mui/material/TextField";
 import Stack from "@mui/material/Stack";
@@ -13,18 +10,20 @@ import Box from "@mui/material/Box";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 
-type LoginProps = {
+type RegisterProps = {
   onSuccess: () => void;
 };
 
-export default function Login({ onSuccess }: LoginProps) {
+export default function RegisterForm({ onSuccess }: RegisterProps) {
   const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordTyped, setPasswordTyped] = useState(false);
-  const passwordError = passwordTyped ? getPasswordError(password) : "";
-  const [rememberMe, setRememberMe] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const passwordError = passwordTyped
+    ? getPasswordError(password, confirmPassword)
+    : "";
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -34,30 +33,30 @@ export default function Login({ onSuccess }: LoginProps) {
       setMessage("Enter a username.");
       return;
     }
+
     if (passwordError) return;
 
     setIsLoading(true);
     setMessage("");
     try {
-      const res = await fetch("/api/login", {
+      const res = await fetch("/api/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ username, password, rememberMe }),
+        body: JSON.stringify({ username, password }),
       });
       if (!res.ok) {
         const data = await res.json();
-        setMessage(data.error ?? "Login failed");
+        setMessage(data.error ?? "Registration failed");
         return;
       }
+      onSuccess();
     } catch {
       setMessage("Unable to connect to the server. Please try again.");
-      return;
     } finally {
       setIsLoading(false);
     }
-    onSuccess();
   };
 
   return (
@@ -75,27 +74,34 @@ export default function Login({ onSuccess }: LoginProps) {
           required
           label="Password"
           name="password"
-          autoComplete="current-password"
+          autoComplete="new-password"
           value={password}
           type="password"
           onChange={(event) => {
             setPassword(event.target.value);
             setPasswordTyped(true);
           }}
-          error={Boolean(passwordError)}
-          helperText={passwordError}
+          error={
+            Boolean(passwordError) &&
+            passwordError !== "Passwords do not match."
+          }
+          helperText={
+            passwordError !== "Passwords do not match." ? passwordError : ""
+          }
         />
-        <FormGroup>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={rememberMe}
-                onChange={(event) => setRememberMe(event.target.checked)}
-              />
-            }
-            label="Remember me"
-          />
-        </FormGroup>
+        <TextField
+          required
+          label="Confirm Password"
+          name="confirmPassword"
+          autoComplete="new-password"
+          value={confirmPassword}
+          type="password"
+          onChange={(event) => setConfirmPassword(event.target.value)}
+          error={passwordError === "Passwords do not match."}
+          helperText={
+            passwordError === "Passwords do not match." ? passwordError : ""
+          }
+        />
 
         <Snackbar
           open={Boolean(message)}
@@ -113,12 +119,12 @@ export default function Login({ onSuccess }: LoginProps) {
             type="submit"
             disabled={isLoading}
             aria-busy={isLoading}
-            aria-label={isLoading ? "Logging in" : "Login"}
+            aria-label={isLoading ? "Registering" : "Register"}
           >
             {isLoading ? (
               <CircularProgress size={18} thickness={4} color="inherit" />
             ) : (
-              "Login"
+              "Register"
             )}
           </Button>
         </Box>
