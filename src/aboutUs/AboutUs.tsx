@@ -3,13 +3,6 @@ import { Container, List, ListItem } from "@mui/material";
 import Navbar from "../components/Navbar";
 import "./AboutUs.css";
 
-const members = [
-  "Beck Chandler",
-  "Harley Guan",
-  "Samir Samara",
-  "Austin Butcher",
-];
-
 const techStack = [
   "React 19 + TypeScript",
   "Vite",
@@ -17,6 +10,13 @@ const techStack = [
   "React Router",
   "Express + PostgreSQL",
   "Mapbox GL + Open-Meteo",
+];
+
+const memberList = [
+  { name: "Beck Chandler", url: "https://github.com/Inval1dUser" },
+  { name: "Harley Guan", url: "https://github.com/SpringWind-EC" },
+  { name: "Samir Samara", url: "https://github.com/LetMeGetAByte" },
+  { name: "Austin Butcher", url: "https://github.com/austin308" },
 ];
 
 const textUnderline: CSSProperties = { textDecorationLine: 'underline', textDecorationStyle: 'solid', textDecorationColor: '#a0979aff', textDecorationThickness: '.075em' };
@@ -59,7 +59,6 @@ export default function AboutUs() {
           <div style={{
             textAnchor: 'middle',
             textAlign: 'center',
-            textDecorationLine: 'underline',
             textAlignLast: 'center',
           }}>
             <h1 style={{
@@ -138,9 +137,9 @@ export default function AboutUs() {
                   <ListItem style={{ justifyContent: 'center', textAlign: 'center', ...textUnderline }}>
                     <strong>Project Members</strong>
                   </ListItem>
-                  {members.map((name) => (
+                  {memberList.map(({ name, url }) => (
                     <ListItem key={name} style={{ justifyContent: 'center', textAlign: 'center' }}>
-                      {name}
+                      <a href={url} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>{name}</a>
                     </ListItem>
                   ))}
                 </List>
