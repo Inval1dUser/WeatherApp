@@ -7,3 +7,84 @@
     font-size: clamp(0.7rem, 2.4vw, 0.95rem);
   }
 }
+
+.about-heading-font {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.about-underline {
+  width: 8em;
+}
+
+@media (max-width: 1024px) {
+  .about-underline {
+    max-width: 87.5%;
+  }
+} 
+
+.about-card {
+  --about-divider: 1px solid color-mix(in srgb, var(--mui-palette-primary-main), transparent 30%);
+  min-width: 20em;
+  padding: 1em 1.5em;
+  border: 1px solid color-mix(in srgb, var(--mui-palette-primary-main), white 30%);
+  border-radius: 16px;
+  /* slightly lighter than the page */
+  background-color: color-mix(in srgb, var(--mui-palette-background-default), white 3%);
+}
+
+.about-card-title {
+  font-size: 1.5rem;
+  text-align: left;
+  margin: 0;
+  padding-bottom: 0.75em;
+  border-bottom: var(--about-divider);
+}
+
+/* Two classes deep so these win over MUI's own list styles */
+.about-card .about-row:not(:last-child) {
+  border-bottom: var(--about-divider);
+}
+
+.about-card .about-row-spaced {
+  gap: 1.5em;
+  padding: 0.75em 0.25em;
+}
+
+.about-row-label {
+  flex-grow: 1;
+  text-align: left;
+}
+
+/* Shared slot size so rows in both cards match */
+.about-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.about-logo {
+  object-fit: contain;
+  padding: 0.0125rem;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+
+.about-icon-centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Desktop: 3 equal columns sitting side-by-side */
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: inherit;
+  justify-content: center;
+}
+
+/* Phone / Tablet displays */
+@media (max-width: 1024px) {
+  .grid-container {
+    grid-template-columns: 1fr;
+  }
+} 

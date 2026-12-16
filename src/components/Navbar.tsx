@@ -303,18 +303,21 @@ export default function Navbar() {
             </Typography>
           </Box>
 
-          <Button component={Link} to="/aboutUs" color="inherit" size="small">
-            About Us
-          </Button>
+
 
           {/* Spacer */}
           <Box sx={{ flexGrow: 1 }} />
+
+          <Button component={Link} to="/aboutUs" color="inherit" size="small">
+            About Us
+          </Button>
 
           <Stack
             direction="row"
             spacing={1}
             sx={{ alignItems: "center", width: { xs: "100%", sm: "auto" } }}
           >
+
             <Button
               component={NavLink}
               to="/map"
@@ -494,9 +497,9 @@ export default function Navbar() {
               </Box>
             </ClickAwayListener>
             <Tooltip title="Toggle light/dark mode">
-                <span>
-                  <ThemeToggleButton />
-                </span>
+              <span>
+                <ThemeToggleButton />
+              </span>
             </Tooltip>
             <Tooltip title={authLabel}>
               <span>
