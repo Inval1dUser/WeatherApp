@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { getPasswordError } from "../providers/passwordValidation";
+import { ApiError } from "../api/apiClient";
+import { login } from "../api/authClient";
 
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -39,20 +41,13 @@ export default function LoginForm({ onSuccess }: LoginProps) {
     setIsLoading(true);
     setMessage("");
     try {
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password, rememberMe }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        setMessage(data.error ?? "Login failed");
-        return;
-      }
-    } catch {
-      setMessage("Unable to connect to the server. Please try again.");
+      await login(username, password, rememberMe);
+    } catch (error) {
+      setMessage(
+        error instanceof ApiError
+          ? error.message
+          : "Unable to connect to the server. Please try again.",
+      );
       return;
     } finally {
       setIsLoading(false);

@@ -6,8 +6,11 @@ import Navbar from "./components/Navbar";
 import OptionsPopup from "./components/OptionsPopup";
 import WeatherTables from "./components/WeatherTables";
 import Map from "./map/Map";
+import { useLocation } from "./providers/LocationContext";
 
 function App() {
+  const { location } = useLocation();
+
   return (
     <Box
       sx={{
@@ -29,6 +32,9 @@ function App() {
           pb: 3,
         }}
       >
+        <Typography component="h1" variant="h4" align="center">
+          {location.name ?? `${location.lat.toFixed(2)}, ${location.lon.toFixed(2)}`}
+        </Typography>
         <Box
           component="section"
           aria-label="Interactive map"
