@@ -47,12 +47,10 @@ export default function AboutUs() {
         sx={{
           display: 'flex',
           flexDirection: 'column',
-
           width: '87.5%',
           maxWidth: '1600px',
           marginInline: 'auto',
           padding: '2.25em',
-          paddingLeft: '50em',
           marginTop: '1.5em',
           background: 'color-mix(in srgb, var(--bg), white 2%)', // slightly lighter than the page
           border: '12px solid var(--bg)', // current page color shows as the border
@@ -73,7 +71,6 @@ export default function AboutUs() {
         <div style={{
           maxWidth: '100em',
           margin: '3 auto',
-
         }}>
           <div style={{
             textAnchor: 'middle',
@@ -82,11 +79,16 @@ export default function AboutUs() {
           }}>
             <h1 className="about-heading-font" style={{
               fontSize: 'clamp(4rem, 6vw, 3rem)',
+              margin: '.40em',
+              marginTop: '.25em',
               fontWeight: 'bold',
               color: 'var(--text)',
             }}>
               About Us
+              <hr className="about-underline"></hr>
             </h1>
+            
+
           </div>
           <div style={{
             fontSize: '18px',
@@ -107,6 +109,7 @@ export default function AboutUs() {
               textAlign: 'center',
               overlay: 'auto',
               flexDirection: 'initial',
+              paddingInline: '2.5em',
               // Take the wrapper's width without widening it
               width: 0,
               minWidth: '100%',

@@ -12,6 +12,16 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
+.about-underline {
+  width: 8em;
+}
+
+@media (max-width: 1024px) {
+  .about-underline {
+    max-width: 87.5%;
+  }
+} 
+
 .about-card {
   --about-divider: 1px solid color-mix(in srgb, var(--mui-palette-primary-main), transparent 30%);
   min-width: 20em;
