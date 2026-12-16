@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "server": "node --watch --env-file=.env src/api/express/index.ts"
+    "server": "node --watch --env-file=.env src/api/express/index.ts",
+    "test": "vitest"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
