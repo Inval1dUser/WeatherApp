@@ -9,7 +9,7 @@ import AuthModal from "./AuthModal";
 import { useLocation } from "../providers/LocationContext";
 import { useAuth } from "../AuthContext";
 
-import { styled } from '@mui/material/styles';
+import { styled, useColorScheme } from '@mui/material/styles';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
@@ -20,6 +20,8 @@ import SearchIcon from '@mui/icons-material/Search';
 import PendingIcon from '@mui/icons-material/Pending';
 import LoginIcon from '@mui/icons-material/Login';
 import LogoutIcon from '@mui/icons-material/Logout';
+import Brightness4Icon from '@mui/icons-material/Brightness4';
+import Brightness7Icon from '@mui/icons-material/Brightness7';
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
@@ -102,6 +104,24 @@ function parseCoordinateInput(query: string): CoordinateInput {
   }
 
   return { kind: "coordinates", lat, lon };
+}
+
+function ThemeToggleButton() {
+  const { mode, setMode } = useColorScheme();
+
+  if (!mode) {
+    return null;
+  }
+
+  return (
+    <IconButton
+      onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
+      color="inherit"
+      aria-label="toggle theme"
+    >
+      {mode === 'dark' ? <Brightness4Icon /> : <Brightness7Icon />}
+    </IconButton>
+  );
 }
 
 export default function Navbar() {
@@ -469,6 +489,11 @@ export default function Navbar() {
                 )}
               </Box>
             </ClickAwayListener>
+            <Tooltip title="Toggle light/dark mode">
+                <span>
+                  <ThemeToggleButton />
+                </span>
+            </Tooltip>
             <Tooltip title={authLabel}>
               <span>
                 <IconButton
