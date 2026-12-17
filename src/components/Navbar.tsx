@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
+import {
+  Link,
+  NavLink,
+  useLocation as useRouterLocation,
+  useNavigate,
+} from "react-router";
 import type { KeyboardEvent } from "react";
 import {
   searchLocations,
@@ -137,6 +142,17 @@ export default function Navbar() {
   const { setLocation } = useLocation();
   const { isLoggedIn, setIsLoggedIn, isLoading } = useAuth();
   const navigate = useNavigate();
+  const routerLocation = useRouterLocation();
+  const shouldOpenLogin =
+    (routerLocation.state as { openLogin?: boolean } | null)?.openLogin ===
+    true;
+
+  // ProtectedRoute redirects here with { openLogin: true }; open the form once.
+  useEffect(() => {
+    if (!shouldOpenLogin || isLoading || isLoggedIn) return;
+    setIsAuthOpen(true);
+    navigate(routerLocation.pathname, { replace: true, state: null });
+  }, [shouldOpenLogin, isLoading, isLoggedIn, navigate, routerLocation.pathname]);
 
   const query = searchQuery.trim();
   const currentSearchState =
@@ -220,9 +236,7 @@ export default function Navbar() {
     setLocation({
       lat: result.latitude,
       lon: result.longitude,
-      name: result.admin1
-        ? `${result.name}, ${result.admin1}`
-        : result.name,
+      name: result.admin1 ? `${result.name}, ${result.admin1}` : result.name,
     });
     setSearchState({ query, status: "selected", results: [] });
   };
@@ -304,8 +318,6 @@ export default function Navbar() {
             </Typography>
           </Box>
 
-
-
           {/* Spacer */}
           <Box sx={{ flexGrow: 1 }} />
 
@@ -318,7 +330,6 @@ export default function Navbar() {
             spacing={1}
             sx={{ alignItems: "center", width: { xs: "100%", sm: "auto" } }}
           >
-
             <Button
               component={NavLink}
               to="/map"
