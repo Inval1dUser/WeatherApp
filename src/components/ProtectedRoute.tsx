@@ -9,7 +9,7 @@ export default function ProtectedRoute() {
   }
 
   if (!isLoggedIn) {
-    return <Navigate to="/aboutUs" replace />;
+    return <Navigate to="/aboutUs" replace state={{ openLogin: true }} />;
   }
 
   return <Outlet />;
