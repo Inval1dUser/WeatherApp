@@ -10,19 +10,19 @@ import { useLocation } from "../providers/LocationContext";
 import { useAuth } from "../AuthContext";
 import { logout } from "../api/authClient";
 
-import { styled, useColorScheme } from '@mui/material/styles';
-import AppBar from '@mui/material/AppBar';
-import Box from '@mui/material/Box';
-import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
-import InputBase from '@mui/material/InputBase';
+import { styled, useColorScheme } from "@mui/material/styles";
+import AppBar from "@mui/material/AppBar";
+import Box from "@mui/material/Box";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
+import InputBase from "@mui/material/InputBase";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
-import SearchIcon from '@mui/icons-material/Search';
-import PendingIcon from '@mui/icons-material/Pending';
-import LoginIcon from '@mui/icons-material/Login';
-import LogoutIcon from '@mui/icons-material/Logout';
-import Brightness4Icon from '@mui/icons-material/Brightness4';
-import Brightness7Icon from '@mui/icons-material/Brightness7';
+import SearchIcon from "@mui/icons-material/Search";
+import PendingIcon from "@mui/icons-material/Pending";
+import LoginIcon from "@mui/icons-material/Login";
+import LogoutIcon from "@mui/icons-material/Logout";
+import Brightness4Icon from "@mui/icons-material/Brightness4";
+import Brightness7Icon from "@mui/icons-material/Brightness7";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
@@ -48,14 +48,14 @@ interface LocationSearchState {
   error?: string;
 }
 
-const Search = styled('div')(({ theme }) => ({
-  position: 'relative',
+const Search = styled("div")(({ theme }) => ({
+  position: "relative",
   borderRadius: theme.shape.borderRadius,
   backgroundColor: "color-mix(in srgb, currentColor 15%, transparent)",
   "&:hover": {
     backgroundColor: "color-mix(in srgb, currentColor 25%, transparent)",
   },
-  width: '100%'
+  width: "100%",
 }));
 
 const SearchIconWrapper = styled("div")(({ theme }) => ({
@@ -116,11 +116,11 @@ function ThemeToggleButton() {
 
   return (
     <IconButton
-      onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
+      onClick={() => setMode(mode === "light" ? "dark" : "light")}
       color="inherit"
       aria-label="toggle theme"
     >
-      {mode === 'dark' ? <Brightness4Icon /> : <Brightness7Icon />}
+      {mode === "dark" ? <Brightness4Icon /> : <Brightness7Icon />}
     </IconButton>
   );
 }
@@ -143,10 +143,10 @@ export default function Navbar() {
     searchState.query === query
       ? searchState
       : {
-        query,
-        status: query ? ("loading" as const) : ("idle" as const),
-        results: [],
-      };
+          query,
+          status: query ? ("loading" as const) : ("idle" as const),
+          results: [],
+        };
 
   // Debounce live lookups and ignore responses for text that has since changed.
   useEffect(() => {
@@ -182,7 +182,8 @@ export default function Navbar() {
           query,
           status: "error",
           results: [],
-          error: "Coordinates must be within valid latitude and longitude ranges.",
+          error:
+            "Coordinates must be within valid latitude and longitude ranges.",
         });
         return;
       }
@@ -327,7 +328,8 @@ export default function Navbar() {
               startIcon={<MapOutlinedIcon />}
               sx={{
                 flexShrink: 0,
-                borderColor: "color-mix(in srgb, currentColor 35%, transparent)",
+                borderColor:
+                  "color-mix(in srgb, currentColor 35%, transparent)",
                 "&:hover": {
                   borderColor: "currentColor",
                   bgcolor: "color-mix(in srgb, currentColor 12%, transparent)",
@@ -437,18 +439,16 @@ export default function Navbar() {
                                 .filter(
                                   (part, idx, parts) =>
                                     Boolean(part) &&
-                                    parts.indexOf(part) === idx
+                                    parts.indexOf(part) === idx,
                                 )
-                                .join(", ") ||
-                              "Location details unavailable";
+                                .join(", ") || "Location details unavailable";
 
                             return (
                               <ListItem
                                 key={`${option.name}-${option.latitude}-${option.longitude}`}
                                 disablePadding
                                 divider={
-                                  index <
-                                  currentSearchState.results.length - 1
+                                  index < currentSearchState.results.length - 1
                                 }
                               >
                                 <ListItemButton
@@ -509,13 +509,13 @@ export default function Navbar() {
                   color="inherit"
                   aria-label={authLabel}
                 >
-                  {
-                    isLoading
-                      ? <PendingIcon />
-                      : isLoggedIn
-                        ? <LogoutIcon />
-                        : <LoginIcon />
-                  }
+                  {isLoading ? (
+                    <PendingIcon />
+                  ) : isLoggedIn ? (
+                    <LogoutIcon />
+                  ) : (
+                    <LoginIcon />
+                  )}
                 </IconButton>
               </span>
             </Tooltip>
