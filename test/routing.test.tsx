@@ -70,10 +70,15 @@ describe("Protected Map page", () => {
     expect(screen.getByRole("searchbox", { name: "Search locations" })).toBeTruthy();
   });
 
-  it("redirects a logged-out user to About Us", () => {
+  it("redirects a logged-out user to About Us and opens the login form", () => {
     renderAt("/map", loggedOut);
 
-    expect(screen.getByRole("heading", { level: 1, name: "About Us" })).toBeTruthy();
+    // The login dialog is modal, so the page behind it is hidden from the accessibility tree.
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Login" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "About Us", hidden: true }),
+    ).toBeTruthy();
     expect(screen.queryByTestId("map")).toBeNull();
   });
 
@@ -99,12 +104,16 @@ describe("Navbar navigation", () => {
     expect(screen.queryByText("Loading weather data...")).toBeNull();
   });
 
-  it("sends a logged-out user who clicks Map to About Us", () => {
+  it("sends a logged-out user who clicks Map to About Us with the login form open", () => {
     renderAt("/", loggedOut);
 
     fireEvent.click(screen.getByRole("link", { name: "Map" }));
 
-    expect(screen.getByRole("heading", { level: 1, name: "About Us" })).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Login" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "About Us", hidden: true }),
+    ).toBeTruthy();
   });
 
   it("opens About Us and returns home with the WeatherApp link", async () => {
