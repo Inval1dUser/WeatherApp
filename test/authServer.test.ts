@@ -6,8 +6,7 @@ import bcrypt from "bcryptjs";
 import express from "express";
 import cookieParser from "cookie-parser";
 
-// In-memory stand-in for PostgreSQL. It answers only the queries auth.ts sends,
-// and throws on anything else so a changed query can't pass by accident.
+
 interface UserRow {
   id: number;
   username: string;
@@ -81,7 +80,6 @@ const PASSWORD = "Password1!";
 let server: Server;
 let baseUrl: string;
 
-// Same middleware as index.ts, without the listener on port 8000 or the cleanup timer.
 beforeAll(async () => {
   const app = express();
   app.use(express.json());
@@ -138,7 +136,6 @@ function tokenHash(cookie: string) {
 }
 
 async function addUser(username: string, password = PASSWORD) {
-  // A low cost keeps the test fast; bcrypt.compare reads the cost from the hash.
   db.users.push({
     id: db.users.length + 1,
     username,

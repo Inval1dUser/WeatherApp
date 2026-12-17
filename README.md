@@ -384,17 +384,6 @@ The test creates a schema with a random name (`weatherapp_test_...`), builds the
 
 The real Mapbox map and weather layers, and the responsive layouts at different screen sizes, were checked in the browser.
 
-## Known limitations
-
-- **Only the Map page is protected.** The home page, with search, the map popup and forecast tables, is public.
-- **Logged-out users on `/map` are sent to About Us**, not to a login screen. After logging in, the app goes to the home page, not back to `/map`.
-- **Password rules differ between client and server.** The forms require a special character and no spaces, but the server only checks for 8 characters.
-- **Some server errors show a generic message.** If the Express server or the database is down, login can show "Request failed." instead of a clearer explanation.
-- **Date ranges are limited** to what the Open-Meteo forecast API supports. A range outside it shows the "Could not load weather" message.
-- **The map and place names need a Mapbox token.** Without one, the map doesn't load and locations show coordinates instead of names.
-- **`createTables.sql` can't be re-run** on a database that already has the tables.
-- **Accounts can't be changed or deleted** from the app, and there is no password reset.
-- **The map is tested with a stand-in for Mapbox.** jsdom has no WebGL, so the real map rendering and weather tiles are checked by hand. There are no end-to-end tests in a real browser.
 
 ## Optional enhancements completed
 
