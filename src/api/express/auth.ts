@@ -20,6 +20,10 @@ authRouter.post('/register', async (req, res) => {
     return res.status(400).json({ error: 'Username and a password of at least 8 characters are required' });
   }
 
+  if(!/[!@#$%^&*]/.test(password)){
+    return res.status(400).json({ error: 'Password must include at least one special character (!@#$%^&*)' });
+  }
+
   const hash = await bcrypt.hash(password, 12);
   let userId: number;
 
