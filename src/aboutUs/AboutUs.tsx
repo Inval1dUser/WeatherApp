@@ -1,9 +1,7 @@
-import type { CSSProperties } from "react";
 import type { } from "@mui/material/themeCssVarsAugmentation";
-import { Avatar, Box, Container, Grid, Link, List, ListItem, ListItemButton } from "@mui/material";
+import { Box, Container, Link, List, ListItem, ListItemButton } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Navbar from "../components/Navbar";
-import theme from "../providers/theme";
 import "./AboutUs.css";
 
 import reactIcon from "./icons/reactLogo.png";
@@ -31,13 +29,6 @@ const memberList = [
   { name: "Samir Samara", url: "https://github.com/LetMeGetAByte" },
   { name: "Austin Butcher", url: "https://github.com/austin308" },
 ];
-
-const textUnderline: CSSProperties = {
-  textDecorationLine: 'underline',
-  textDecorationStyle: 'solid',
-  textDecorationColor: '#a0979aff',
-  textDecorationThickness: '.075em',
-};
 
 export default function AboutUs() {
   return (
@@ -184,7 +175,7 @@ export default function AboutUs() {
                   for the Winter 2026 Project 2 course.
                 </p>
               </article>
-              <p disablePadding  style={{ textAlign: 'center'}}>
+              <p style={{ textAlign: 'center' }}>
                 <Link href="https://github.com/Inval1dUser/WeatherApp" target="_blank" rel="noreferrer">
                   View the project on GitHub
                 </Link>
